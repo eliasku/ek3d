@@ -396,6 +396,15 @@ Vite builds the default `index.html` entry. Development dependency scanning uses
 
 OMP's `.lsp.json` configures Oxlint/Oxfmt as linter servers alongside the automatically detected native TypeScript server. Zed selects the native TypeScript language server and Oxc extensions, with their configuration pointing to `vite.config.ts`. `.editorconfig` shares two-space indentation, LF and a 120-column formatting width.
 
+## Releases
+
+Complete the browser checks and push the release notes on the default branch. From a clean checkout, run `npm run release`.
+It pushes the annotated `v<version>` tag, then updates the changelog and both npm manifests in a local `next version` patch commit. Push that commit separately.
+
+Before the first tag, create the GitHub environment `npm` and allow only deployment tags matching `v*`. Restrict who can create or move release tags.
+In [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/), authorize `eliasku/ek3d`, workflow file `publish.yml`, environment `npm`, with direct `npm publish` allowed. No npm write token is needed.
+The tag workflow checks out the pinned Three.js reference, type-checks, tests, and builds before publishing the packed artifact. If publishing fails due to configuration, fix it and rerun the tagged workflow rather than moving the tag.
+
 ## Import from defining modules
 
 ```ts
