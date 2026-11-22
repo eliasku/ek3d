@@ -1,5 +1,13 @@
 import { BufferGeometry } from "../core/BufferGeometry";
 import { Float32BufferAttribute } from "../core/BufferAttribute";
+
+export interface PlaneGeometryParameters {
+  width: number;
+  height: number;
+  widthSegments: number;
+  heightSegments: number;
+}
+
 /**
  * A geometry class for representing a plane.
  *
@@ -21,7 +29,7 @@ import { Float32BufferAttribute } from "../core/BufferAttribute";
  * @demo scenes/geometry-browser.html#PlaneGeometry
  */
 export class PlaneGeometry extends BufferGeometry {
-  parameters: { width: number; height: number; widthSegments: number; heightSegments: number };
+  parameters: PlaneGeometryParameters;
 
   /**
    * Constructs a new plane geometry.
@@ -99,7 +107,7 @@ export class PlaneGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<PlaneGeometry["parameters"]>): PlaneGeometry {
+  static fromJSON(data: Partial<PlaneGeometryParameters>): PlaneGeometry {
     return new PlaneGeometry(data.width, data.height, data.widthSegments, data.heightSegments);
   }
 }

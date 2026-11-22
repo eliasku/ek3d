@@ -1,5 +1,6 @@
 import type { Camera } from "../cameras/Camera";
-import type { Light } from "./Light";
+import type { DirectionalLight } from "./DirectionalLight";
+import type { SpotLight } from "./SpotLight";
 import type { RenderTarget } from "../core/RenderTarget";
 import { Matrix4 } from "../math/Matrix4";
 import { Vector2 } from "../math/Vector2";
@@ -156,13 +157,13 @@ export class LightShadow<TCamera extends { clone(): TCamera } & Camera = Camera>
   /**
    * Update the matrices for the camera and shadow, used internally by the renderer.
    *
-   * @param light - The light for which the shadow is being rendered.
+   * @param light - The directional or spot light whose target orients the shadow camera.
    */
-  updateMatrices(light: Light) {
+  updateMatrices(light: DirectionalLight | SpotLight) {
     const shadowCamera = this.camera;
     _lightPositionWorld.setFromMatrixPosition(light.matrixWorld);
     shadowCamera.position.copy(_lightPositionWorld);
-    _lookTarget.setFromMatrixPosition((light as any).target.matrixWorld);
+    _lookTarget.setFromMatrixPosition(light.target.matrixWorld);
     shadowCamera.lookAt(_lookTarget);
     shadowCamera.updateMatrixWorld();
     this._updateMatrix(shadowCamera, this.matrix, this._frustum);

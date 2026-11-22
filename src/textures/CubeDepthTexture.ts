@@ -1,5 +1,6 @@
 import { DepthTexture } from "./DepthTexture";
 import { Mapping, TextureFilter, TextureType, PixelFormat, Wrapping } from "../constants";
+import type { DepthTextureImage } from "./DepthTexture";
 /**
  * This class can be used to automatically save the depth information of a
  * cube rendering into a cube texture with depth format. Used for PointLight shadows.
@@ -72,18 +73,18 @@ export class CubeDepthTexture extends DepthTexture {
    * Alias for {@link CubeDepthTexture#image}.
    *
    */
-  get images(): CubeDepthTexture["image"] {
+  get images(): DepthTextureImage[] {
     return this.image;
   }
-  set images(value: CubeDepthTexture["image"]) {
+  set images(value: DepthTextureImage[]) {
     this.image = value;
   }
 
-  get image(): { width: number; height: number; depth: number }[] {
+  get image(): DepthTextureImage[] {
     return this.source.data;
   }
 
-  set image(value: CubeDepthTexture["image"]) {
+  set image(value: DepthTextureImage[]) {
     this.source.data = value;
   }
 }

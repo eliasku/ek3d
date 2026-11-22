@@ -2,6 +2,13 @@ import type { CompressedTextureMipmap } from "./CompressedTexture";
 
 import { Wrapping, PixelFormat, TextureType } from "../constants";
 import { CompressedTexture } from "./CompressedTexture";
+
+export interface CompressedArrayTextureImage {
+  width: number;
+  height: number;
+  depth: number;
+}
+
 /**
  * Creates a texture 2D array based on data in compressed form.
  *
@@ -98,11 +105,11 @@ export class CompressedArrayTexture extends CompressedTexture {
     this.layerUpdates.clear();
   }
 
-  get image(): { width: number; height: number; depth: number } {
+  get image(): CompressedArrayTextureImage {
     return this.source.data;
   }
 
-  set image(value: CompressedArrayTexture["image"]) {
+  set image(value: CompressedArrayTextureImage) {
     this.source.data = value;
   }
 }

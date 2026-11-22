@@ -1,7 +1,7 @@
 import { afterEach, test, vi } from "vite-plus/test";
 import assert from "node:assert/strict";
 import { Font, FontLoader } from "../src/addons/loaders/FontLoader";
-import type { FontData } from "../src/addons/loaders/FontLoader";
+import type { Glyph } from "../src/addons/loaders/FontLoader";
 import { TextGeometry } from "../src/addons/geometries/TextGeometry";
 import type { TextGeometryJSON } from "../src/addons/geometries/TextGeometry";
 import type { Path } from "../src/extras/core/Path";
@@ -13,7 +13,7 @@ import type { CurveJSON } from "../src/extras/core/Curve";
 
 afterEach(() => vi.unstubAllGlobals());
 
-function syntheticFont(glyphs: FontData["glyphs"]): Font {
+function syntheticFont(glyphs: Record<string, Glyph | undefined>): Font {
   return new Font({
     glyphs,
     familyName: "Synthetic",

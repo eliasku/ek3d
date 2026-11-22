@@ -127,3 +127,13 @@ Removed public import paths have no compatibility aliases; no assets were conver
 The full browser/device matrix, unrelated pages/tests, complete exporter/codec matrix and all example interactions were not rerun. Existing large-bundle and Vite+/Vitest peer-resolution warnings remain visible. Existing asset publication restrictions remain unchanged. This is a source synchronization, not a package release.
 
 Pre-existing user changes to `.eslintignore`, `.lsp.json`, `.zed/settings.json`, `package.json` and `package-lock.json` were left untouched.
+
+## Selected follow-up fixes
+
+The full synchronization baseline above is unchanged. These fixes were ported separately:
+
+- [`739478bc`](https://github.com/mrdoob/three.js/commit/739478bc): Compute both extrema before expanding relative morph bounds for boxes and spheres.
+- [`0c13d1bd`](https://github.com/mrdoob/three.js/commit/0c13d1bd): Propagate ancestor changes to objects with fixed local matrices. `Object3D.updateWorldMatrix()` and the `Camera` override now return a boolean update signal.
+- [`e098de40`](https://github.com/mrdoob/three.js/commit/e098de40) and [`3e008f09`](https://github.com/mrdoob/three.js/commit/3e008f09): Read mip 0 of 2D and cube render targets and restore the framebuffer bindings without changing the active render target or layer.
+
+The focused regressions are in `tests/core.test.ts`, `tests/behavior.test.ts` and `tests/browser-targets.ts`.

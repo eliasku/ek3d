@@ -29,6 +29,12 @@ import { Scene } from "ek3d/scenes/Scene";
 import { Texture } from "ek3d/textures/Texture";
 import { disposeObject } from "./dispose-object";
 
+interface Projectile {
+  mesh: Mesh;
+  collider: Sphere;
+  velocity: Vector3;
+}
+
 const selected = document.querySelector<HTMLCanvasElement>("#scene");
 if (!selected) throw new Error("Missing FPS canvas");
 const canvas: HTMLCanvasElement = selected;
@@ -85,14 +91,13 @@ const GRAVITY = 30;
 const STEPS_PER_FRAME = 5;
 const sphereGeometry = new IcosahedronGeometry(0.2, 5);
 const sphereMaterial = new MeshLambertMaterial({ color: 0xdede8d });
-const spheres = Array.from({ length: 100 }, () => {
+const spheres: Projectile[] = Array.from({ length: 100 }, () => {
   const mesh = new Mesh(sphereGeometry, sphereMaterial);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   scene.add(mesh);
   return { mesh, collider: new Sphere(new Vector3(0, -100, 0), 0.2), velocity: new Vector3() };
 });
-type Projectile = (typeof spheres)[number];
 let sphereIndex = 0;
 const worldOctree = new Octree();
 const playerCollider = new Capsule(new Vector3(0, 0.35, 0), new Vector3(0, 1, 0), 0.35);

@@ -19,6 +19,12 @@ export interface CompressedTextureFace {
   height: number;
   mipmaps: CompressedTextureMipmap[];
 }
+
+export interface CompressedTextureImage {
+  width: number | undefined;
+  height: number | undefined;
+}
+
 /**
  * Creates a texture based on data in compressed form.
  *
@@ -103,11 +109,11 @@ export class CompressedTexture extends Texture<CompressedTextureMipmap> {
     return new CompressedTexture().copy(this);
   }
 
-  get image(): { width: number | undefined; height: number | undefined } | CompressedTextureFace[] {
+  get image(): CompressedTextureImage | CompressedTextureFace[] {
     return this.source.data;
   }
 
-  set image(value: CompressedTexture["image"]) {
+  set image(value: CompressedTextureImage | CompressedTextureFace[]) {
     this.source.data = value;
   }
 }

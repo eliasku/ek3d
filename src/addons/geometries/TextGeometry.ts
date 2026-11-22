@@ -2,7 +2,11 @@ import type { CurveFactory } from "../../extras/core/Curve";
 import type { Shape } from "../../extras/core/Shape";
 import type { Vector3 } from "../../math/Vector3";
 import { ExtrudeGeometry } from "../../geometries/ExtrudeGeometry";
-import type { ExtrudeGeometryJSON, ExtrudeGeometryOptions } from "../../geometries/ExtrudeGeometry";
+import type {
+  ExtrudeGeometryJSON,
+  ExtrudeGeometryJSONOptions,
+  ExtrudeGeometryOptions,
+} from "../../geometries/ExtrudeGeometry";
 import { Font } from "../loaders/FontLoader";
 import type { FontData, FontDirection } from "../loaders/FontLoader";
 
@@ -23,7 +27,7 @@ export interface TextGeometryOptions extends ExtrudeGeometryOptions {
  * present only when the consumer adds it to the serialized object before deserializing.
  */
 export interface TextGeometryJSON extends ExtrudeGeometryJSON {
-  options: ExtrudeGeometryJSON["options"] & {
+  options: ExtrudeGeometryJSONOptions & {
     text?: string;
     font?: { data: FontData };
     size?: number;

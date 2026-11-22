@@ -539,7 +539,7 @@ export class Texture<TMipmap = any> extends EventDispatcher {
       premultiplyAlpha: this.premultiplyAlpha,
       unpackAlignment: this.unpackAlignment,
     };
-    if (Object.keys(this.userData).length > 0) (output as any).userData = this.userData;
+    if (Object.keys(this.userData).length > 0) output.userData = this.userData;
     if (!isRootObject) {
       meta.textures[this.uuid] = output;
     }

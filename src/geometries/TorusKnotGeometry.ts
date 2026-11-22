@@ -1,6 +1,16 @@
 import { BufferGeometry } from "../core/BufferGeometry";
 import { Float32BufferAttribute } from "../core/BufferAttribute";
 import { Vector3 } from "../math/Vector3";
+
+export interface TorusKnotGeometryParameters {
+  radius: number;
+  tube: number;
+  tubularSegments: number;
+  radialSegments: number;
+  p: number;
+  q: number;
+}
+
 /**
  * Creates a torus knot, the particular shape of which is defined by a pair
  * of coprime integers, p and q. If p and q are not coprime, the result will
@@ -23,7 +33,7 @@ import { Vector3 } from "../math/Vector3";
  * @demo scenes/geometry-browser.html#TorusKnotGeometry
  */
 export class TorusKnotGeometry extends BufferGeometry {
-  parameters: { radius: number; tube: number; tubularSegments: number; radialSegments: number; p: number; q: number };
+  parameters: TorusKnotGeometryParameters;
 
   /**
    * Constructs a new torus knot geometry.
@@ -154,7 +164,7 @@ export class TorusKnotGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<TorusKnotGeometry["parameters"]>): TorusKnotGeometry {
+  static fromJSON(data: Partial<TorusKnotGeometryParameters>): TorusKnotGeometry {
     return new TorusKnotGeometry(data.radius, data.tube, data.tubularSegments, data.radialSegments, data.p, data.q);
   }
 }

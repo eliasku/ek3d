@@ -1,7 +1,7 @@
 import type { Uniforms } from "../core/Uniform";
 import { GL } from "../GL";
 import type { ArrayCamera } from "../cameras/ArrayCamera";
-import type { BufferGeometry } from "../core/BufferGeometry";
+import type { BufferGeometry, GeometryGroup } from "../core/BufferGeometry";
 import type { InstancedBufferGeometry } from "../core/InstancedBufferGeometry";
 import type { Box2 } from "../math/Box2";
 import type { Box3 } from "../math/Box3";
@@ -79,8 +79,6 @@ import { WebGLMaterials } from "./webgl/WebGLMaterials";
 import { WebGLUniformsGroups } from "./webgl/WebGLUniformsGroups";
 import { createCanvasElement, probeAsync, error, warn, log } from "../utils";
 import { ColorManagement } from "../math/ColorManagement";
-
-type GeometryGroup = BufferGeometry["groups"][number];
 
 interface RenderItem {
   object: Object3D;
@@ -318,20 +316,24 @@ export class WebGLRenderer {
     } = parameters;
     this.shaders = parameters.shaders ?? {};
     this.shaderChunks = parameters.shaderChunks ?? {};
-    let _alpha: any;
+    let _alpha: boolean;
     if (context !== null) {
       if (typeof WebGLRenderingContext !== "undefined" && context instanceof WebGLRenderingContext) {
         throw new Error("THREE.WebGLRenderer: WebGL 1 is not supported since r163.");
       }
-      _alpha = context.getContextAttributes()!.alpha;
+      _alpha = context.getContextAttributes()!.alpha!;
     } else {
       _alpha = alpha;
     }
     const _outputBufferType = outputBufferType;
     if (_outputBufferType !== TextureType.UnsignedByte && !parameters.createOutput)
       throw new Error("HDR output requires createOutput.");
-    const INTEGER_FORMATS = new Set<any>([PixelFormat.RGBAInteger, PixelFormat.RGInteger, PixelFormat.RedInteger]);
-    const UNSIGNED_TYPES = new Set<any>([
+    const INTEGER_FORMATS = new Set<PixelFormat>([
+      PixelFormat.RGBAInteger,
+      PixelFormat.RGInteger,
+      PixelFormat.RedInteger,
+    ]);
+    const UNSIGNED_TYPES = new Set<TextureType>([
       TextureType.UnsignedByte,
       TextureType.UnsignedInt,
       TextureType.UnsignedShort,
@@ -468,16 +470,16 @@ export class WebGLRenderer {
     // oxlint-disable-next-line typescript/no-this-alias -- Hoisted renderer closures need the instance independently of callback receivers.
     const _this = this;
     let _isContextLost = false;
-    let _scratchFramebuffer: any = null;
-    let _srcFramebuffer: any = null;
-    let _dstFramebuffer: any = null;
+    let _scratchFramebuffer: WebGLFramebuffer | null = null;
+    let _srcFramebuffer: WebGLFramebuffer | null = null;
+    let _dstFramebuffer: WebGLFramebuffer | null = null;
     // internal state cache
     this._outputColorSpace = ColorSpace.SRGB;
     let _currentActiveCubeFace = 0;
     let _currentActiveMipmapLevel = 0;
     let _currentRenderTarget: any = null;
     let _currentMaterialId = -1;
-    let _currentCamera: any = null;
+    let _currentCamera: Camera | null = null;
     const _currentViewport = new Vector4();
     const _currentScissor = new Vector4();
     let _currentScissorTest: any = null;
@@ -508,7 +510,7 @@ export class WebGLRenderer {
     }
     // initialize
     let _gl = context;
-    function getContext(contextName: "webgl2", contextAttributes?: any) {
+    function getContext(contextName: "webgl2", contextAttributes?: WebGLContextAttributes) {
       return canvas.getContext(contextName, contextAttributes) as WebGL2RenderingContext | null;
     }
     let extensions: WebGLExtensions;
@@ -536,7 +538,7 @@ export class WebGLRenderer {
     let bindingStates: WebGLBindingStates;
     let uniformsGroups: WebGLUniformsGroups;
     try {
-      const contextAttributes: any = {
+      const contextAttributes: WebGLContextAttributes = {
         alpha: true,
         depth,
         stencil,
@@ -717,7 +719,7 @@ export class WebGLRenderer {
      *
      * @param value - The pixel ratio.
      */
-    this.setPixelRatio = function (this: any, value: number) {
+    this.setPixelRatio = function (this: WebGLRenderer, value: number) {
       if (value === undefined) return;
       _pixelRatio = value;
       this.setSize(_width, _height, false);
@@ -740,7 +742,7 @@ export class WebGLRenderer {
      * @param height - The height in logical pixels.
      * @param [updateStyle=true] - Whether to update the `style` attribute of the canvas or not.
      */
-    this.setSize = function (this: any, width: number, height: number, updateStyle: boolean = true) {
+    this.setSize = function (this: WebGLRenderer, width: number, height: number, updateStyle: boolean = true) {
       _width = width;
       _height = height;
       canvas.width = Math.floor(width * _pixelRatio);
@@ -780,7 +782,7 @@ export class WebGLRenderer {
      * @param height - The height in logical pixels.
      * @param pixelRatio - The pixel ratio.
      */
-    this.setDrawingBufferSize = function (this: any, width: number, height: number, pixelRatio: number) {
+    this.setDrawingBufferSize = function (this: WebGLRenderer, width: number, height: number, pixelRatio: number) {
       _width = width;
       _height = height;
       _pixelRatio = pixelRatio;
@@ -838,8 +840,8 @@ export class WebGLRenderer {
      * @param height - The height of the viewport in logical pixel unit.
      */
     this.setViewport = function (x: any, y?: number, width?: number, height?: number) {
-      if ((x as any).isVector4) {
-        _viewport.set((x as any).x, (x as any).y, (x as any).z, (x as any).w);
+      if (x.isVector4) {
+        _viewport.set(x.x, x.y, x.z, x.w);
       } else {
         _viewport.set(x, y!, width!, height!);
       }
@@ -864,8 +866,8 @@ export class WebGLRenderer {
      * @param height - The height of the scissor region in logical pixel unit.
      */
     this.setScissor = function (x: any, y?: number, width?: number, height?: number) {
-      if ((x as any).isVector4) {
-        _scissor.set((x as any).x, (x as any).y, (x as any).z, (x as any).w);
+      if (x.isVector4) {
+        _scissor.set(x.x, x.y, x.z, x.w);
       } else {
         _scissor.set(x, y!, width!, height!);
       }
@@ -950,7 +952,7 @@ export class WebGLRenderer {
      * @param [depth=true] - Whether the depth buffer should be cleared or not.
      * @param [stencil=true] - Whether the stencil buffer should be cleared or not.
      */
-    this.clear = function (this: any, color: boolean = true, depth: boolean = true, stencil: boolean = true) {
+    this.clear = function (this: WebGLRenderer, color: boolean = true, depth: boolean = true, stencil: boolean = true) {
       let bits = 0;
       if (color) {
         // check if we're trying to clear an integer target
@@ -970,16 +972,16 @@ export class WebGLRenderer {
           const g = clearColor.g;
           const b = clearColor.b;
           if (isUnsignedType) {
-            (uintClearColor as any)[0] = r;
-            (uintClearColor as any)[1] = g;
-            (uintClearColor as any)[2] = b;
-            (uintClearColor as any)[3] = a;
+            uintClearColor[0] = r;
+            uintClearColor[1] = g;
+            uintClearColor[2] = b;
+            uintClearColor[3] = a;
             _gl!.clearBufferuiv(GL.COLOR, 0, uintClearColor);
           } else {
-            (intClearColor as any)[0] = r;
-            (intClearColor as any)[1] = g;
-            (intClearColor as any)[2] = b;
-            (intClearColor as any)[3] = a;
+            intClearColor[0] = r;
+            intClearColor[1] = g;
+            intClearColor[2] = b;
+            intClearColor[3] = a;
             _gl!.clearBufferiv(GL.COLOR, 0, intClearColor);
           }
         } else {
@@ -988,11 +990,11 @@ export class WebGLRenderer {
       }
       if (depth) {
         bits |= GL.DEPTH_BUFFER_BIT;
-        (this as any).state.buffers.depth.setMask(true);
+        this.state.buffers.depth.setMask(true);
       }
       if (stencil) {
         bits |= GL.STENCIL_BUFFER_BIT;
-        (this as any).state.buffers.stencil.setMask(0xffffffff);
+        this.state.buffers.stencil.setMask(0xffffffff);
       }
       if (bits !== 0) {
         _gl!.clear(bits);
@@ -1001,19 +1003,19 @@ export class WebGLRenderer {
     /**
      * Clears the color buffer. Equivalent to calling `renderer.clear( true, false, false )`.
      */
-    this.clearColor = function (this: any) {
+    this.clearColor = function (this: WebGLRenderer) {
       this.clear(true, false, false);
     };
     /**
      * Clears the depth buffer. Equivalent to calling `renderer.clear( false, true, false )`.
      */
-    this.clearDepth = function (this: any) {
+    this.clearDepth = function (this: WebGLRenderer) {
       this.clear(false, true, false);
     };
     /**
      * Clears the stencil buffer. Equivalent to calling `renderer.clear( false, false, true )`.
      */
-    this.clearStencil = function (this: any) {
+    this.clearStencil = function (this: WebGLRenderer) {
       this.clear(false, false, true);
     };
     /**
@@ -1044,7 +1046,7 @@ export class WebGLRenderer {
       animation.stop();
     };
     // Events
-    function onContextLost(event?: any) {
+    function onContextLost(event: Event) {
       event.preventDefault();
       log("WebGLRenderer: Context Lost.");
       _isContextLost = true;
@@ -1322,7 +1324,7 @@ export class WebGLRenderer {
       // ready to be used before resolving the promise.
       return new Promise<Object3D>((resolve) => {
         function checkMaterialsReady() {
-          materials.forEach(function (material?: any) {
+          materials.forEach(function (material) {
             const materialProperties = properties.get(material);
             const program = materialProperties.currentProgram;
             if (program === undefined || program.isReady()) {
@@ -1398,7 +1400,8 @@ export class WebGLRenderer {
         // update camera matrices and frustum
         if (camera.parent === null && camera.matrixWorldAutoUpdate === true) camera.updateMatrixWorld();
         //
-        if ((scene as any).isScene === true) scene.onBeforeRender(_this, scene, camera, _currentRenderTarget);
+        if ("isScene" in scene && scene.isScene === true)
+          scene.onBeforeRender(_this, scene, camera, _currentRenderTarget);
         currentRenderState = renderStates.get(scene, renderStateStack.length);
         currentRenderState.init(camera);
         currentRenderState.state.textureUnits = textures.getTextureUnits();
@@ -1415,7 +1418,7 @@ export class WebGLRenderer {
         currentRenderList.init();
         renderListStack.push(currentRenderList);
         try {
-          (this as any).info.render.frame++;
+          this.info.render.frame++;
           // increment before projectObject(), see #35099
           projectObject(scene, camera, 0, _this.sortObjects);
           currentRenderList.finish();
@@ -1424,7 +1427,7 @@ export class WebGLRenderer {
           }
           background.addToRenderList?.(currentRenderList, scene);
           //
-          if ((this as any).info.autoReset === true) (this as any).info.reset();
+          if (this.info.autoReset === true) this.info.reset();
           if (_clippingEnabled === true) clipping.beginShadows();
           const shadowsArray = currentRenderState.state.shadowsArray;
           try {
@@ -1471,7 +1474,7 @@ export class WebGLRenderer {
             output.end(_this);
           }
           //
-          if ((scene as any).isScene === true) scene.onAfterRender(_this, scene, camera);
+          if ("isScene" in scene && scene.isScene === true) scene.onAfterRender(_this, scene, camera);
         } finally {
           // _gl.finish();
           bindingStates.resetDefaultState();
@@ -2296,15 +2299,11 @@ export class WebGLRenderer {
           }
         }
         const texture = renderTarget.texture;
-        if (
-          (texture as any).isData3DTexture ||
-          (texture as any).isDataArrayTexture ||
-          (texture as any).isCompressedArrayTexture
-        ) {
+        if (texture.isData3DTexture || texture.isDataArrayTexture || texture.isCompressedArrayTexture) {
           isRenderTarget3D = true;
         }
         const __webglFramebuffer = properties.get(renderTarget).__webglFramebuffer;
-        if ((renderTarget as any).isWebGLCubeRenderTarget) {
+        if (renderTarget.isWebGLCubeRenderTarget) {
           if (Array.isArray(__webglFramebuffer[activeCubeFace])) {
             framebuffer = __webglFramebuffer[activeCubeFace][activeMipmapLevel];
           } else {
@@ -2375,6 +2374,53 @@ export class WebGLRenderer {
       }
       _currentMaterialId = -1; // reset current material to ensure correct uniform bindings
     };
+    function getReadFramebuffer(
+      renderTarget: WebGLRenderTarget,
+      face: number = 0,
+    ): WebGLFramebuffer | null | undefined {
+      let framebuffer = properties.get(renderTarget).__webglFramebuffer;
+      if (
+        Array.isArray(framebuffer) &&
+        "isWebGLCubeRenderTarget" in renderTarget &&
+        renderTarget.isWebGLCubeRenderTarget
+      ) {
+        framebuffer = framebuffer[face];
+      }
+      // Custom mip chains store one framebuffer per level; read level 0.
+      return Array.isArray(framebuffer) ? framebuffer[0] : framebuffer;
+    }
+    function getReadLayer(renderTarget: WebGLRenderTarget, texture: Texture, layer?: number): number | undefined {
+      if (
+        layer === undefined ||
+        !(
+          ("isDataArrayTexture" in texture && texture.isDataArrayTexture) ||
+          ("isData3DTexture" in texture && texture.isData3DTexture)
+        )
+      )
+        return;
+      if (!Number.isInteger(layer) || layer < 0 || layer >= renderTarget.depth)
+        throw new RangeError("Render target layer is out of range.");
+      return layer;
+    }
+    function getLayerToRestore(renderTarget: WebGLRenderTarget, layer: number | undefined): number | undefined {
+      // Reading another layer can replace the current draw attachment even without rebinding it.
+      if (
+        layer !== undefined &&
+        layer !== _currentActiveCubeFace &&
+        renderTarget === _currentRenderTarget &&
+        _currentActiveMipmapLevel === 0
+      )
+        return _currentActiveCubeFace;
+    }
+    function attachReadLayer(texture: Texture, textureIndex: number, layer: number): void {
+      _gl!.framebufferTextureLayer(
+        GL.READ_FRAMEBUFFER,
+        GL.COLOR_ATTACHMENT0 + textureIndex,
+        properties.get(texture).__webglTexture,
+        0,
+        layer,
+      );
+    }
     function getReadableState(texture?: any) {
       const textureProperties = properties.get(texture);
       if (textureProperties.__readFormat !== texture.format || textureProperties.__readType !== texture.type) {
@@ -2412,38 +2458,15 @@ export class WebGLRenderer {
         return;
       }
 
-      const readTexture = renderTarget.textures[textureIndex];
-      if (
-        activeCubeFaceIndex !== undefined &&
-        (("isDataArrayTexture" in readTexture && readTexture.isDataArrayTexture) ||
-          ("isData3DTexture" in readTexture && readTexture.isData3DTexture)) &&
-        (!Number.isInteger(activeCubeFaceIndex) || activeCubeFaceIndex < 0 || activeCubeFaceIndex >= renderTarget.depth)
-      )
-        throw new RangeError("Render target layer is out of range.");
-      let framebuffer = properties.get(renderTarget).__webglFramebuffer;
-      if ((renderTarget as any).isWebGLCubeRenderTarget && activeCubeFaceIndex !== undefined) {
-        framebuffer = framebuffer[activeCubeFaceIndex];
-        // Custom mip chains store one framebuffer per level; read level 0.
-        if (Array.isArray(framebuffer)) framebuffer = framebuffer[0];
-      }
+      const texture = renderTarget.textures[textureIndex];
+      const layer = getReadLayer(renderTarget, texture, activeCubeFaceIndex);
+      const framebuffer = getReadFramebuffer(renderTarget, activeCubeFaceIndex);
       if (framebuffer) {
-        state.bindFramebuffer(GL.FRAMEBUFFER, framebuffer);
+        const previousReadFramebuffer = state.getBoundFramebuffer(GL.READ_FRAMEBUFFER);
+        const previousLayer = getLayerToRestore(renderTarget, layer);
+        state.bindFramebuffer(GL.READ_FRAMEBUFFER, framebuffer);
         try {
-          const texture = renderTarget.textures[textureIndex];
-          if (
-            activeCubeFaceIndex !== undefined &&
-            (("isDataArrayTexture" in texture && texture.isDataArrayTexture) ||
-              ("isData3DTexture" in texture && texture.isData3DTexture))
-          ) {
-            _gl!.framebufferTextureLayer(
-              GL.FRAMEBUFFER,
-              GL.COLOR_ATTACHMENT0 + textureIndex,
-              properties.get(texture).__webglTexture,
-              0,
-              activeCubeFaceIndex,
-            );
-          }
-
+          if (layer !== undefined) attachReadLayer(texture, textureIndex, layer);
           const textureFormat = texture.format;
           const textureType = texture.type;
           // when using MRT, select the correct color buffer for the subsequent read command
@@ -2466,9 +2489,8 @@ export class WebGLRenderer {
             _gl!.readPixels(x, y, width, height, utils.convert(textureFormat)!, utils.convert(textureType)!, buffer);
           }
         } finally {
-          // restore framebuffer of current render target if necessary
-
-          this.setRenderTarget(_currentRenderTarget, _currentActiveCubeFace, _currentActiveMipmapLevel);
+          if (previousLayer !== undefined) attachReadLayer(texture, textureIndex, previousLayer);
+          state.bindFramebuffer(GL.READ_FRAMEBUFFER, previousReadFramebuffer);
         }
       }
     };
@@ -2476,6 +2498,7 @@ export class WebGLRenderer {
      * Asynchronous, non-blocking version of {@link WebGLRenderer#readRenderTargetPixels}.
      *
      * It is recommended to use this version of `readRenderTargetPixels()` whenever possible.
+     * 3D texture slices use a temporary 2D GPU target sized to the read region for reliable asynchronous transfer.
      *
      * @async
      * @param renderTarget - The render target to read from.
@@ -2502,80 +2525,88 @@ export class WebGLRenderer {
         throw new Error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");
       }
 
-      const readTexture = renderTarget.textures[textureIndex];
-      if (
-        activeCubeFaceIndex !== undefined &&
-        (("isDataArrayTexture" in readTexture && readTexture.isDataArrayTexture) ||
-          ("isData3DTexture" in readTexture && readTexture.isData3DTexture)) &&
-        (!Number.isInteger(activeCubeFaceIndex) || activeCubeFaceIndex < 0 || activeCubeFaceIndex >= renderTarget.depth)
-      )
-        throw new RangeError("Render target layer is out of range.");
-      let framebuffer = properties.get(renderTarget).__webglFramebuffer;
-      if ((renderTarget as any).isWebGLCubeRenderTarget && activeCubeFaceIndex !== undefined) {
-        framebuffer = framebuffer[activeCubeFaceIndex];
-        // Custom mip chains store one framebuffer per level; read level 0.
-        if (Array.isArray(framebuffer)) framebuffer = framebuffer[0];
-      }
+      const texture = renderTarget.textures[textureIndex];
+      const layer = getReadLayer(renderTarget, texture, activeCubeFaceIndex);
+      const framebuffer = getReadFramebuffer(renderTarget, activeCubeFaceIndex);
       if (framebuffer) {
         // the following if statement ensures valid read requests (no out-of-bounds pixels, see #8604)
         if (x >= 0 && x <= renderTarget.width - width && y >= 0 && y <= renderTarget.height - height) {
-          // set the active frame buffer to the one we want to read
-          state.bindFramebuffer(GL.FRAMEBUFFER, framebuffer);
-          const texture = renderTarget.textures[textureIndex];
-          if (
-            activeCubeFaceIndex !== undefined &&
-            (("isDataArrayTexture" in texture && texture.isDataArrayTexture) ||
-              ("isData3DTexture" in texture && texture.isData3DTexture))
-          ) {
-            _gl!.framebufferTextureLayer(
-              GL.FRAMEBUFFER,
-              GL.COLOR_ATTACHMENT0 + textureIndex,
-              properties.get(texture).__webglTexture,
-              0,
-              activeCubeFaceIndex,
-            );
-          }
-
-          const textureFormat = texture.format;
-          const textureType = texture.type;
-          // when using MRT, select the correct color buffer for the subsequent read command
-          if (renderTarget.textures.length > 1) _gl!.readBuffer(GL.COLOR_ATTACHMENT0 + textureIndex);
-          const readableState = getReadableState(texture);
-          if (readableState.__formatReadable === false) {
-            {
-              this.setRenderTarget(_currentRenderTarget, _currentActiveCubeFace, _currentActiveMipmapLevel);
-              throw new Error(
-                "THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.",
-              );
+          const previousReadFramebuffer = state.getBoundFramebuffer(GL.READ_FRAMEBUFFER);
+          const previousLayer = getLayerToRestore(renderTarget, layer);
+          let previousDrawFramebuffer: WebGLFramebuffer | null = null;
+          let previousScissorTest: boolean | undefined;
+          let glBuffer: WebGLBuffer | null = null;
+          let sync: WebGLSync | null = null;
+          let staging: WebGLRenderTarget | null = null;
+          try {
+            state.bindFramebuffer(GL.READ_FRAMEBUFFER, framebuffer);
+            try {
+              if (layer !== undefined) attachReadLayer(texture, textureIndex, layer);
+              const textureFormat = texture.format;
+              const textureType = texture.type;
+              // when using MRT, select the correct color buffer for the subsequent read command
+              if (renderTarget.textures.length > 1) _gl!.readBuffer(GL.COLOR_ATTACHMENT0 + textureIndex);
+              const readableState = getReadableState(texture);
+              if (readableState.__formatReadable === false) {
+                throw new Error(
+                  "THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.",
+                );
+              }
+              if (readableState.__typeReadable === false) {
+                throw new Error(
+                  "THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.",
+                );
+              }
+              glBuffer = _gl!.createBuffer();
+              if ("isData3DTexture" in texture && texture.isData3DTexture) {
+                // Some GPU backends return zeros when packing a 3D slice directly into a buffer.
+                previousDrawFramebuffer = state.getBoundFramebuffer(GL.DRAW_FRAMEBUFFER);
+                staging = new WebGLRenderTarget(width, height, {
+                  format: textureFormat,
+                  type: textureType,
+                  internalFormat: texture.internalFormat,
+                  colorSpace: texture.colorSpace,
+                  minFilter: TextureFilter.Nearest,
+                  magFilter: TextureFilter.Nearest,
+                  depthBuffer: false,
+                });
+                staging.texture.normalized = texture.normalized;
+                textures.setupRenderTarget(staging);
+                const stagingFramebuffer = properties.get(staging).__webglFramebuffer;
+                state.bindFramebuffer(GL.READ_FRAMEBUFFER, framebuffer);
+                state.bindFramebuffer(GL.DRAW_FRAMEBUFFER, stagingFramebuffer);
+                previousScissorTest = _gl!.isEnabled(GL.SCISSOR_TEST);
+                state.setScissorTest(false);
+                _gl!.blitFramebuffer(x, y, x + width, y + height, 0, 0, width, height, GL.COLOR_BUFFER_BIT, GL.NEAREST);
+                state.bindFramebuffer(GL.READ_FRAMEBUFFER, stagingFramebuffer);
+                x = 0;
+                y = 0;
+              }
+              _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, glBuffer);
+              _gl!.bufferData(GL.PIXEL_PACK_BUFFER, buffer.byteLength, GL.STREAM_READ);
+              _gl!.readPixels(x, y, width, height, utils.convert(textureFormat)!, utils.convert(textureType)!, 0);
+            } finally {
+              if (glBuffer !== null) _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, null);
+              if (staging !== null) state.bindFramebuffer(GL.DRAW_FRAMEBUFFER, previousDrawFramebuffer);
+              if (previousScissorTest !== undefined) state.setScissorTest(previousScissorTest);
+              if (previousLayer !== undefined) {
+                state.bindFramebuffer(GL.READ_FRAMEBUFFER, framebuffer);
+                attachReadLayer(texture, textureIndex, previousLayer);
+              }
+              state.bindFramebuffer(GL.READ_FRAMEBUFFER, previousReadFramebuffer);
             }
+            sync = _gl!.fenceSync(GL.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+            _gl!.flush();
+            await probeAsync(_gl!, sync, 4);
+            _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, glBuffer);
+            _gl!.getBufferSubData(GL.PIXEL_PACK_BUFFER, 0, buffer);
+            return buffer;
+          } finally {
+            if (glBuffer !== null) _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, null);
+            _gl!.deleteBuffer(glBuffer);
+            if (sync !== null) _gl!.deleteSync(sync);
+            staging?.dispose();
           }
-          if (readableState.__typeReadable === false) {
-            {
-              this.setRenderTarget(_currentRenderTarget, _currentActiveCubeFace, _currentActiveMipmapLevel);
-              throw new Error(
-                "THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.",
-              );
-            }
-          }
-          const glBuffer = _gl!.createBuffer();
-          _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, glBuffer);
-          _gl!.bufferData(GL.PIXEL_PACK_BUFFER, buffer.byteLength, GL.STREAM_READ);
-          _gl!.readPixels(x, y, width, height, utils.convert(textureFormat)!, utils.convert(textureType)!, 0);
-          _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, null);
-          // reset the frame buffer to the currently set buffer before waiting
-
-          this.setRenderTarget(_currentRenderTarget, _currentActiveCubeFace, _currentActiveMipmapLevel);
-          // check if the commands have finished every 8 ms
-          const sync = _gl!.fenceSync(GL.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
-          _gl!.flush();
-          await probeAsync(_gl, sync, 4);
-          // read the data and delete the buffer
-          _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, glBuffer);
-          _gl!.getBufferSubData(GL.PIXEL_PACK_BUFFER, 0, buffer);
-          _gl!.bindBuffer(GL.PIXEL_PACK_BUFFER, null);
-          _gl!.deleteBuffer(glBuffer);
-          _gl!.deleteSync(sync);
-          return buffer;
         } else {
           throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.");
         }
@@ -2588,7 +2619,11 @@ export class WebGLRenderer {
      * @param [position=null] - The start position of the copy operation.
      * @param [level=0] - The mip level. The default represents the base mip.
      */
-    this.copyFramebufferToTexture = function (texture: FramebufferTexture, position: any = null, level: number = 0) {
+    this.copyFramebufferToTexture = function (
+      texture: FramebufferTexture,
+      position: Vector2 | null = null,
+      level: number = 0,
+    ) {
       const levelScale = Math.pow(2, -level);
       const width = Math.floor(texture.image.width * levelScale);
       const height = Math.floor(texture.image.height * levelScale);
@@ -2620,9 +2655,12 @@ export class WebGLRenderer {
       dstLevel: any = 0,
     ) {
       // gather the necessary dimensions to copy
-      let width: any, height: any, depth: any, minX: any, minY: any, minZ: any;
-      let dstX: any, dstY: any, dstZ: any;
-      const image = (srcTexture as any).isCompressedTexture ? srcTexture.mipmaps[dstLevel] : srcTexture.image;
+      let width: number, height: number, depth: number, minX: number, minY: number, minZ: number;
+      let dstX: number, dstY: number, dstZ: number;
+      const image =
+        "isCompressedTexture" in srcTexture && srcTexture.isCompressedTexture
+          ? srcTexture.mipmaps[dstLevel]
+          : srcTexture.image;
       if (srcRegion !== null) {
         width = srcRegion.max.x - srcRegion.min.x;
         height = srcRegion.max.y - srcRegion.min.y;
@@ -2639,7 +2677,7 @@ export class WebGLRenderer {
           ("isCompressedArrayTexture" in srcTexture && srcTexture.isCompressedArrayTexture === true)
         ) {
           depth = srcTexture.image.depth;
-        } else if ((srcTexture as any).isData3DTexture) {
+        } else if ("isData3DTexture" in srcTexture && srcTexture.isData3DTexture) {
           depth = Math.floor(image.depth * levelScale);
         } else {
           depth = 1;
@@ -2660,11 +2698,14 @@ export class WebGLRenderer {
       // Set up the destination target
       const glFormat = utils.convert(dstTexture.format)!;
       const glType = utils.convert(dstTexture.type)!;
-      let glTarget: any;
-      if ((dstTexture as any).isData3DTexture) {
+      let glTarget: number;
+      if ("isData3DTexture" in dstTexture && dstTexture.isData3DTexture) {
         textures.setTexture3D(dstTexture, 0);
         glTarget = GL.TEXTURE_3D;
-      } else if ((dstTexture as any).isDataArrayTexture || (dstTexture as any).isCompressedArrayTexture) {
+      } else if (
+        ("isDataArrayTexture" in dstTexture && dstTexture.isDataArrayTexture) ||
+        ("isCompressedArrayTexture" in dstTexture && dstTexture.isCompressedArrayTexture)
+      ) {
         textures.setTexture2DArray(dstTexture, 0);
         glTarget = GL.TEXTURE_2D_ARRAY;
       } else {
@@ -2687,12 +2728,14 @@ export class WebGLRenderer {
       state.pixelStorei(GL.UNPACK_SKIP_ROWS, minY);
       state.pixelStorei(GL.UNPACK_SKIP_IMAGES, minZ);
       // set up the src texture
-      const isSrc3D = (srcTexture as any).isDataArrayTexture || (srcTexture as any).isData3DTexture;
+      const isSrc3D =
+        ("isDataArrayTexture" in srcTexture && srcTexture.isDataArrayTexture) ||
+        ("isData3DTexture" in srcTexture && srcTexture.isData3DTexture);
       const isDst3D =
         ("isDataArrayTexture" in dstTexture && dstTexture.isDataArrayTexture === true) ||
         ("isData3DTexture" in dstTexture && dstTexture.isData3DTexture === true) ||
         ("isCompressedArrayTexture" in dstTexture && dstTexture.isCompressedArrayTexture === true);
-      if ((srcTexture as any).isDepthTexture) {
+      if ("isDepthTexture" in srcTexture && srcTexture.isDepthTexture) {
         const srcTextureProperties = properties.get(srcTexture);
         const dstTextureProperties = properties.get(dstTexture);
         const srcRenderTargetProperties = properties.get(srcTextureProperties.__renderTarget);
@@ -2801,7 +2844,10 @@ export class WebGLRenderer {
       } else {
         if (isDst3D) {
           // copy data into the 3d texture
-          if ((srcTexture as any).isDataTexture || (srcTexture as any).isData3DTexture) {
+          if (
+            ("isDataTexture" in srcTexture && srcTexture.isDataTexture) ||
+            ("isData3DTexture" in srcTexture && srcTexture.isData3DTexture)
+          ) {
             _gl!.texSubImage3D(
               glTarget,
               dstLevel,
@@ -2815,7 +2861,7 @@ export class WebGLRenderer {
               glType,
               image.data,
             );
-          } else if ((dstTexture as any).isCompressedArrayTexture) {
+          } else if ("isCompressedArrayTexture" in dstTexture && dstTexture.isCompressedArrayTexture) {
             _gl!.compressedTexSubImage3D(
               glTarget,
               dstLevel,
@@ -2833,9 +2879,9 @@ export class WebGLRenderer {
           }
         } else {
           // copy data into the 2d texture
-          if ((srcTexture as any).isDataTexture) {
+          if ("isDataTexture" in srcTexture && srcTexture.isDataTexture) {
             _gl!.texSubImage2D(GL.TEXTURE_2D, dstLevel, dstX, dstY, width, height, glFormat, glType, image.data);
-          } else if ((srcTexture as any).isCompressedTexture) {
+          } else if ("isCompressedTexture" in srcTexture && srcTexture.isCompressedTexture) {
             _gl!.compressedTexSubImage2D(
               GL.TEXTURE_2D,
               dstLevel,
@@ -2882,11 +2928,14 @@ export class WebGLRenderer {
      * @param texture - The texture.
      */
     this.initTexture = function (texture: Texture) {
-      if ((texture as any).isCubeTexture) {
+      if ("isCubeTexture" in texture && texture.isCubeTexture) {
         textures.setTextureCube(texture, 0);
-      } else if ((texture as any).isData3DTexture) {
+      } else if ("isData3DTexture" in texture && texture.isData3DTexture) {
         textures.setTexture3D(texture, 0);
-      } else if ((texture as any).isDataArrayTexture || (texture as any).isCompressedArrayTexture) {
+      } else if (
+        ("isDataArrayTexture" in texture && texture.isDataArrayTexture) ||
+        ("isCompressedArrayTexture" in texture && texture.isCompressedArrayTexture)
+      ) {
         textures.setTexture2DArray(texture, 0);
       } else {
         textures.setTexture2D(texture, 0);

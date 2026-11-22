@@ -226,7 +226,7 @@ import {
   makeClipAdditive,
   hasTangents,
 } from "ek3d/animation/AnimationUtils";
-import type { NumericAnimationBuffer } from "ek3d/math/Interpolant";
+import type { NumericAnimationBuffer, InterpolantSettings } from "ek3d/math/Interpolant";
 import { Bone } from "ek3d/objects/Bone";
 import { Skeleton, type SkeletonJSON } from "ek3d/objects/Skeleton";
 import { SkinnedMesh } from "ek3d/objects/SkinnedMesh";
@@ -630,6 +630,8 @@ pointCamera.fov = 90;
 directionalShadow.mapSize.set(256, 256);
 directionalShadow.bias = -0.001;
 directionalShadow.updateMatrices(directional);
+// @ts-expect-error Point lights have no target for directional shadow-camera orientation.
+directionalShadow.updateMatrices(point);
 const directionalClone: DirectionalLight = directional.clone();
 const pointClone: PointLight = point.clone();
 const directionalShadowClone: DirectionalLightShadow = directionalShadow.clone();
@@ -2043,7 +2045,7 @@ convertedNumericArray[0].toFixed();
 convertArray(stringTrack.values, Array)[0].toUpperCase();
 // @ts-expect-error Array conversion preserves numeric element types.
 convertedNumericArray[0].toUpperCase();
-const tangentSettings: NonNullable<KeyframeTrack["settings"]> = {
+const tangentSettings: InterpolantSettings = {
   inTangents: new Float64Array([0, 0, 1, 1]),
   outTangents: [0, 0, 1, 1],
 };

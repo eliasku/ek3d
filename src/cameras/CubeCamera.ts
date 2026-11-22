@@ -165,12 +165,7 @@ export class CubeCamera extends Object3D<PerspectiveCamera> {
     const mipmapsAutoUpdate = renderTarget.texture.mipmapsAutoUpdate;
     try {
       renderTarget.texture.mipmapsAutoUpdate = false;
-      let reversedDepthBuffer = false;
-      if (renderer.isWebGLRenderer === true) {
-        reversedDepthBuffer = renderer.state.buffers.depth.getReversed();
-      } else {
-        reversedDepthBuffer = (renderer as any).reversedDepthBuffer;
-      }
+      const reversedDepthBuffer = renderer.state.buffers.depth.getReversed();
       renderer.setRenderTarget(renderTarget, 0, activeMipmapLevel);
       if (reversedDepthBuffer && renderer.autoClear === false) renderer.clearDepth();
       renderer.render(scene, cameraPX);

@@ -7,7 +7,7 @@ import { Vector2 } from "../src/math/Vector2";
 import { Vector3 } from "../src/math/Vector3";
 import { Mesh } from "../src/objects/Mesh";
 import { MeshBasicMaterial } from "../src/materials/MeshBasicMaterial";
-import { BoxGeometry } from "../src/geometries/BoxGeometry";
+import { BoxGeometry, type BoxGeometryParameters } from "../src/geometries/BoxGeometry";
 import { CapsuleGeometry } from "../src/geometries/CapsuleGeometry";
 import { CircleGeometry } from "../src/geometries/CircleGeometry";
 import { ConeGeometry } from "../src/geometries/ConeGeometry";
@@ -557,11 +557,7 @@ test("rounded box matches upstream vertices, normals and UVs across rounding and
   ] as const;
   for (const [actual, expected] of cases as unknown as [RoundedBoxGeometry, RoundedBoxGeometry][]) {
     assertGeometry(actual, expected);
-    assert.deepEqual(
-      actual.parameters,
-      expected.parameters as unknown as RoundedBoxGeometry["parameters"],
-      actual.type,
-    );
+    assert.deepEqual(actual.parameters, expected.parameters as unknown as BoxGeometryParameters, actual.type);
     assert.deepEqual(jsonValue(actual.toJSON()), jsonValue(expected.toJSON()));
     assert.equal(actual.index === null, (actual.parameters as unknown as { segments: number }).segments > 0);
     const normals = (actual.attributes.normal as Float32BufferAttribute).array;

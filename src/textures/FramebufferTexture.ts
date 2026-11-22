@@ -1,6 +1,12 @@
 import { Texture } from "./Texture";
 import { TextureSource } from "./TextureSource";
 import { TextureFilter } from "../constants";
+
+export interface FramebufferTextureImage {
+  width: number;
+  height: number;
+}
+
 /**
  * This class can only be used in combination with `copyFramebufferToTexture()` methods
  * of renderers. It extracts the contents of the current bound framebuffer and provides it
@@ -83,11 +89,11 @@ export class FramebufferTexture extends Texture {
     return this;
   }
 
-  get image(): { width: number; height: number } {
+  get image(): FramebufferTextureImage {
     return this.source.data;
   }
 
-  set image(value: FramebufferTexture["image"]) {
+  set image(value: FramebufferTextureImage) {
     this.source.data = value;
   }
 }

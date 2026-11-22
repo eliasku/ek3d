@@ -9,16 +9,18 @@ import type { LightProbeGridWebGL } from "../../addons/lighting/LightProbeGridWe
 import type { WebGLRenderTarget } from "../WebGLRenderTarget";
 import { WebGLLights } from "./WebGLLights";
 
+export interface LightProbeGridUniforms {
+  textures: Texture[];
+  min: Vector3[];
+  max: Vector3[];
+  resolution: Vector3[];
+}
+
 export interface WebGLRenderStateData {
   lightsArray: Light[];
   shadowsArray: Light[];
   lightProbeGridArray: LightProbeGridWebGL[];
-  lightProbeGridUniforms: {
-    textures: Texture[];
-    min: Vector3[];
-    max: Vector3[];
-    resolution: Vector3[];
-  };
+  lightProbeGridUniforms: LightProbeGridUniforms;
   camera: Camera | null;
   lights: WebGLLights;
   transmissionRenderTarget: Record<number, WebGLRenderTarget | undefined>;
@@ -30,7 +32,7 @@ class WebGLRenderState {
   private readonly lightsArray: Light[];
   private readonly shadowsArray: Light[];
   private readonly lightProbeGridArray: LightProbeGridWebGL[];
-  private readonly lightProbeGridUniforms: WebGLRenderStateData["lightProbeGridUniforms"];
+  private readonly lightProbeGridUniforms: LightProbeGridUniforms;
   private readonly capturedState: WebGLRenderStateData;
   state: WebGLRenderStateData;
 

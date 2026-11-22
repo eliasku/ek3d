@@ -1,6 +1,7 @@
 import { GL } from "ek3d/GL";
 import { WebGLRenderer } from "ek3d/renderers/WebGLRenderer";
 import { WebGLRenderTarget } from "ek3d/renderers/WebGLRenderTarget";
+import { WebGLCubeRenderTarget } from "ek3d/renderers/WebGLCubeRenderTarget";
 import { WebGLArrayRenderTarget } from "ek3d/renderers/WebGLArrayRenderTarget";
 import { WebGL3DRenderTarget } from "ek3d/renderers/WebGL3DRenderTarget";
 import { DepthTexture } from "ek3d/textures/DepthTexture";
@@ -60,6 +61,10 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
     new WebGL3DRenderTarget(8, 8, 2, { minFilter: TextureFilter.Nearest, magFilter: TextureFilter.Nearest }),
   ];
   const output = new WebGLRenderTarget(8, 8, { depthBuffer: false });
+  const mipTargets = [
+    new WebGLRenderTarget(8, 8, { depthBuffer: false }),
+    new WebGLCubeRenderTarget(8, { depthBuffer: false }),
+  ];
   const pixel = new Uint8Array(4);
   const expect = (actual: Uint8Array, expected: number[], label: string) =>
     check(
@@ -125,10 +130,14 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
       fill(target);
       renderer.setRenderTarget(target, 1);
       const framebuffer = gl.getParameter(GL.FRAMEBUFFER_BINDING);
+      const readFramebuffer = renderer.properties.get(output).__webglFramebuffer as WebGLFramebuffer;
+      renderer.state.bindFramebuffer(GL.READ_FRAMEBUFFER, readFramebuffer);
       renderer.readRenderTargetPixels(target, 4, 4, 1, 1, pixel, 0);
       expect(pixel, red, "explicit readback selects layer zero, not last rendered layer");
       check(
-        renderer.getActiveCubeFace() === 1 && gl.getParameter(GL.FRAMEBUFFER_BINDING) === framebuffer,
+        renderer.getActiveCubeFace() === 1 &&
+          gl.getParameter(GL.DRAW_FRAMEBUFFER_BINDING) === framebuffer &&
+          gl.getParameter(GL.READ_FRAMEBUFFER_BINDING) === readFramebuffer,
         "Synchronous readback changed the active target/layer",
       );
       check(
@@ -139,6 +148,7 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
         ) === 1,
         "Synchronous readback did not restore the active layer attachment",
       );
+      renderer.state.setScissorTest(true);
       const pending = renderer.readRenderTargetPixelsAsync(target, 4, 4, 1, 1, new Uint8Array(4), 0);
       check(
         gl.getFramebufferAttachmentParameter(
@@ -147,6 +157,12 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
           GL.FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER,
         ) === 1,
         "Asynchronous readback did not restore attachment before waiting",
+      );
+      check(
+        gl.getParameter(GL.DRAW_FRAMEBUFFER_BINDING) === framebuffer &&
+          gl.getParameter(GL.READ_FRAMEBUFFER_BINDING) === readFramebuffer &&
+          gl.isEnabled(GL.SCISSOR_TEST),
+        "Asynchronous layer readback changed the active bindings or scissor test",
       );
       renderer.setRenderTarget(output);
       expect(await pending, red, "asynchronous layer zero readback");
@@ -245,6 +261,37 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
       deleted(restored, "post-restoration disposal");
       fill(target);
     }
+    for (const target of mipTargets) {
+      const face = target instanceof WebGLCubeRenderTarget ? 2 : undefined;
+      target.texture.mipmaps.push({ width: 8, height: 8 }, { width: 4, height: 4 });
+      renderer.setRenderTarget(target, face);
+      renderer.setClearColor(0xff0000, 1);
+      renderer.clearColor();
+      renderer.setRenderTarget(target, face, 1);
+      renderer.setClearColor(0x0000ff, 1);
+      renderer.clearColor();
+      const drawFramebuffer = gl.getParameter(GL.DRAW_FRAMEBUFFER_BINDING);
+      const readFramebuffer = renderer.properties.get(output).__webglFramebuffer as WebGLFramebuffer;
+      renderer.state.bindFramebuffer(GL.READ_FRAMEBUFFER, readFramebuffer);
+      const checkBindings = () => {
+        check(
+          gl.getParameter(GL.DRAW_FRAMEBUFFER_BINDING) === drawFramebuffer &&
+            gl.getParameter(GL.READ_FRAMEBUFFER_BINDING) === readFramebuffer &&
+            renderer.getRenderTarget() === target &&
+            renderer.getActiveCubeFace() === (face ?? 0) &&
+            renderer.getActiveMipmapLevel() === 1,
+          "Mipmap readback changed the active bindings or render target",
+        );
+      };
+      renderer.readRenderTargetPixels(target, 0, 0, 1, 1, pixel, face);
+      expect(pixel, red, "synchronous readback selects mip zero");
+      checkBindings();
+      const pending = renderer.readRenderTargetPixelsAsync(target, 0, 0, 1, 1, new Uint8Array(4), face);
+      checkBindings();
+      expect(await pending, red, "asynchronous readback selects mip zero");
+      checkBindings();
+    }
+    renderer.setRenderTarget(null);
     const live = targets.map(handles);
     renderer.dispose();
     live.forEach((allocation) => deleted(allocation, "renderer disposal with live targets"));
@@ -256,6 +303,7 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
       sharedDepth: true,
       readback: true,
       asyncReadback: true,
+      mipReadback: true,
       resize: true,
       ownership: true,
       reallocation: true,
@@ -266,6 +314,7 @@ export async function verifyLayeredTargets(canvas?: HTMLCanvasElement) {
     renderer.setRenderTarget(null);
     for (const target of targets) target.dispose();
     output.dispose();
+    for (const target of mipTargets) target.dispose();
     for (const material of [paint, arraySampler, volumeSampler]) material.dispose();
     geometry.dispose();
     renderer.dispose();

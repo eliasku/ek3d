@@ -1,3 +1,4 @@
+import type { AnimationBuffer } from "../math/Interpolant";
 import type { Object3D } from "../core/Object3D";
 import { getKeyframeOrder, sortedArray, flattenJSON, hasTangents, convertArray } from "./AnimationUtils";
 import { KeyframeTrack } from "./KeyframeTrack";
@@ -84,7 +85,7 @@ export class AnimationClip {
    * @return The new animation clip.
    */
   static parse(json?: any): AnimationClip {
-    const tracks: any[] = [],
+    const tracks: KeyframeTrack[] = [],
       jsonTracks = json.tracks,
       frameTime = 1.0 / (json.fps || 1.0);
     for (let i = 0, n = jsonTracks.length; i !== n; ++i) {
@@ -300,7 +301,7 @@ export class AnimationClip {
     return AnimationClip.toJSON(this);
   }
 }
-function getTrackTypeForValueTypeName(typeName?: any) {
+function getTrackTypeForValueTypeName(typeName: string) {
   switch (typeName.toLowerCase()) {
     case "scalar":
     case "double":
@@ -329,18 +330,21 @@ function parseKeyframeTrack(json?: any) {
   if (json.type === undefined) {
     throw new Error("THREE.KeyframeTrack: track type undefined, can not parse");
   }
-  const trackType = getTrackTypeForValueTypeName(json.type);
+  // Built-in constructors keep the base signature and may supply their own JSON parser.
+  const trackType = getTrackTypeForValueTypeName(json.type) as typeof KeyframeTrack & {
+    parse?(json: object): KeyframeTrack;
+  };
   if (json.times === undefined) {
-    const times: any[] = [],
-      values: any[] = [];
+    const times: number[] = [],
+      values: AnimationBuffer[number][] = [];
     flattenJSON(json.keys, times, values, "value");
     json.times = times;
     json.values = values;
   }
-  let track: any;
+  let track: KeyframeTrack;
   // derived classes can define a static parse method
-  if ((trackType as any).parse !== undefined) {
-    track = (trackType as any).parse(json);
+  if (trackType.parse !== undefined) {
+    track = trackType.parse(json);
   } else {
     // by default, we assume a constructor compatible with the base
     track = new trackType(json.name, json.times, json.values, json.interpolation);

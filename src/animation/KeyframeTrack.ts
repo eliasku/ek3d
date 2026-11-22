@@ -110,17 +110,18 @@ export class KeyframeTrack {
   }
   /**
    * Converts the keyframe track to JSON.
+   * Custom static serializers may supply their own payload; the track type is always added.
    *
    * @static
    * @param track - The keyframe track to serialize.
    * @return The serialized keyframe track as JSON.
    */
   static toJSON(track: KeyframeTrack) {
-    const trackType = track.constructor;
+    const trackType = track.constructor as typeof KeyframeTrack;
     let json: any;
     // derived classes can define a static toJSON method
-    if ((trackType as any).toJSON !== this.toJSON) {
-      json = (trackType as any).toJSON(track);
+    if (trackType.toJSON !== this.toJSON) {
+      json = trackType.toJSON(track);
     } else {
       // by default, we assume the data can be serialized as-is
       json = {

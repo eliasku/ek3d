@@ -2,6 +2,14 @@ import { BufferGeometry } from "../core/BufferGeometry";
 import { Float32BufferAttribute } from "../core/BufferAttribute";
 import { Vector3 } from "../math/Vector3";
 import { Vector2 } from "../math/Vector2";
+
+export interface CircleGeometryParameters {
+  radius: number;
+  segments: number;
+  thetaStart: number;
+  thetaLength: number;
+}
+
 /**
  * A simple shape of Euclidean geometry. It is constructed from a
  * number of triangular segments that are oriented around a central point and
@@ -27,7 +35,7 @@ import { Vector2 } from "../math/Vector2";
  * @demo scenes/geometry-browser.html#CircleGeometry
  */
 export class CircleGeometry extends BufferGeometry {
-  parameters: { radius: number; segments: number; thetaStart: number; thetaLength: number };
+  parameters: CircleGeometryParameters;
 
   /**
    * Constructs a new circle geometry.
@@ -104,7 +112,7 @@ export class CircleGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<CircleGeometry["parameters"]>): CircleGeometry {
+  static fromJSON(data: Partial<CircleGeometryParameters>): CircleGeometry {
     return new CircleGeometry(data.radius, data.segments, data.thetaStart, data.thetaLength);
   }
 }

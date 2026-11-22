@@ -7,9 +7,16 @@ import type { EdgeFragment } from "./halfEdgeUtils";
 import { toEdgeIndex, toTriIndex, matchEdges, getProjectedDistance } from "./halfEdgeUtils";
 import { toNormalizedRay } from "./hashUtils";
 import { RaySet } from "./RaySet";
+
+export interface DisjointEdgeFragmentGroup {
+  forward: EdgeFragment[];
+  reverse: EdgeFragment[];
+  ray: Ray;
+}
+
 export interface DisjointEdgesResult {
   disjointConnectivityMap: Map<number, number[]>;
-  fragmentMap: Map<Ray, { forward: EdgeFragment[]; reverse: EdgeFragment[]; ray: Ray }>;
+  fragmentMap: Map<Ray, DisjointEdgeFragmentGroup>;
 }
 
 const _v0 = new Vector3();
@@ -26,7 +33,7 @@ export function computeDisjointEdges(
   const posAttr = attributes.position as BufferAttribute | InterleavedBufferAttribute;
 
   const disjointConnectivityMap = new Map<number, number[]>();
-  const fragmentMap = new Map<Ray, { forward: EdgeFragment[]; reverse: EdgeFragment[]; ray: Ray }>();
+  const fragmentMap = new Map<Ray, DisjointEdgeFragmentGroup>();
   const edges = Array.from(unmatchedSet);
   const rays = new RaySet();
 

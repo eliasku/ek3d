@@ -1,6 +1,6 @@
 import type { WebGLRenderer, WebGLShaderDescriptor } from "../renderers/WebGLRenderer";
 import type { Camera } from "../cameras/Camera";
-import type { BufferGeometry } from "../core/BufferGeometry";
+import type { BufferGeometry, GeometryGroup } from "../core/BufferGeometry";
 import type { Object3D } from "../core/Object3D";
 import type { Texture } from "../textures/Texture";
 import type { Euler } from "../math/Euler";
@@ -517,7 +517,7 @@ export class Material extends EventDispatcher {
     _camera: Camera,
     _geometry: BufferGeometry,
     _object: Object3D,
-    _group: BufferGeometry["groups"][number] | null,
+    _group: GeometryGroup | null,
   ): void {}
   /**
    * An optional callback that is executed immediately before the shader
@@ -599,185 +599,181 @@ export class Material extends EventDispatcher {
       },
     };
     // standard Material serialization
-    (data as any).uuid = this.uuid;
-    (data as any).type = this.type;
-    (data as any).blending = this.blending;
-    (data as any).side = this.side;
-    (data as any).shadowSide = this.shadowSide;
-    (data as any).vertexColors = this.vertexColors;
-    (data as any).opacity = this.opacity;
-    (data as any).transparent = this.transparent;
-    (data as any).blendSrc = this.blendSrc;
-    (data as any).blendDst = this.blendDst;
-    (data as any).blendEquation = this.blendEquation;
-    (data as any).blendSrcAlpha = this.blendSrcAlpha;
-    (data as any).blendDstAlpha = this.blendDstAlpha;
-    (data as any).blendEquationAlpha = this.blendEquationAlpha;
-    (data as any).blendColor = this.blendColor.getHex();
-    (data as any).blendAlpha = this.blendAlpha;
-    (data as any).depthFunc = this.depthFunc;
-    (data as any).depthTest = this.depthTest;
-    (data as any).depthWrite = this.depthWrite;
-    (data as any).colorWrite = this.colorWrite;
-    (data as any).clipIntersection = this.clipIntersection;
-    (data as any).clipShadows = this.clipShadows;
-    (data as any).stencilWriteMask = this.stencilWriteMask;
-    (data as any).stencilFunc = this.stencilFunc;
-    (data as any).stencilRef = this.stencilRef;
-    (data as any).stencilFuncMask = this.stencilFuncMask;
-    (data as any).stencilFail = this.stencilFail;
-    (data as any).stencilZFail = this.stencilZFail;
-    (data as any).stencilZPass = this.stencilZPass;
-    (data as any).stencilWrite = this.stencilWrite;
-    (data as any).polygonOffset = this.polygonOffset;
-    (data as any).polygonOffsetFactor = this.polygonOffsetFactor;
-    (data as any).polygonOffsetUnits = this.polygonOffsetUnits;
-    (data as any).dithering = this.dithering;
-    (data as any).alphaTest = this.alphaTest;
-    (data as any).alphaHash = this.alphaHash;
-    (data as any).alphaToCoverage = this.alphaToCoverage;
-    (data as any).premultipliedAlpha = this.premultipliedAlpha;
-    (data as any).forceSinglePass = this.forceSinglePass;
-    (data as any).allowOverride = this.allowOverride;
-    (data as any).visible = this.visible;
-    (data as any).toneMapped = this.toneMapped;
-    (data as any).name = this.name;
-    if ((this as any).color && (this as any).color.isColor) (data as any).color = (this as any).color.getHex();
-    if (material.roughness !== undefined) (data as any).roughness = material.roughness;
-    if (material.metalness !== undefined) (data as any).metalness = material.metalness;
-    if (material.sheen !== undefined) (data as any).sheen = material.sheen;
-    if (material.sheenColor && material.sheenColor.isColor) (data as any).sheenColor = material.sheenColor.getHex();
-    if (material.sheenRoughness !== undefined) (data as any).sheenRoughness = material.sheenRoughness;
-    if ((this as any).emissive && (this as any).emissive.isColor)
-      (data as any).emissive = (this as any).emissive.getHex();
-    if (material.emissiveIntensity !== undefined) (data as any).emissiveIntensity = material.emissiveIntensity;
-    if ((this as any).specular && (this as any).specular.isColor)
-      (data as any).specular = (this as any).specular.getHex();
-    if (material.specularIntensity !== undefined) (data as any).specularIntensity = material.specularIntensity;
+    data.uuid = this.uuid;
+    data.type = this.type;
+    data.blending = this.blending;
+    data.side = this.side;
+    data.shadowSide = this.shadowSide;
+    data.vertexColors = this.vertexColors;
+    data.opacity = this.opacity;
+    data.transparent = this.transparent;
+    data.blendSrc = this.blendSrc;
+    data.blendDst = this.blendDst;
+    data.blendEquation = this.blendEquation;
+    data.blendSrcAlpha = this.blendSrcAlpha;
+    data.blendDstAlpha = this.blendDstAlpha;
+    data.blendEquationAlpha = this.blendEquationAlpha;
+    data.blendColor = this.blendColor.getHex();
+    data.blendAlpha = this.blendAlpha;
+    data.depthFunc = this.depthFunc;
+    data.depthTest = this.depthTest;
+    data.depthWrite = this.depthWrite;
+    data.colorWrite = this.colorWrite;
+    data.clipIntersection = this.clipIntersection;
+    data.clipShadows = this.clipShadows;
+    data.stencilWriteMask = this.stencilWriteMask;
+    data.stencilFunc = this.stencilFunc;
+    data.stencilRef = this.stencilRef;
+    data.stencilFuncMask = this.stencilFuncMask;
+    data.stencilFail = this.stencilFail;
+    data.stencilZFail = this.stencilZFail;
+    data.stencilZPass = this.stencilZPass;
+    data.stencilWrite = this.stencilWrite;
+    data.polygonOffset = this.polygonOffset;
+    data.polygonOffsetFactor = this.polygonOffsetFactor;
+    data.polygonOffsetUnits = this.polygonOffsetUnits;
+    data.dithering = this.dithering;
+    data.alphaTest = this.alphaTest;
+    data.alphaHash = this.alphaHash;
+    data.alphaToCoverage = this.alphaToCoverage;
+    data.premultipliedAlpha = this.premultipliedAlpha;
+    data.forceSinglePass = this.forceSinglePass;
+    data.allowOverride = this.allowOverride;
+    data.visible = this.visible;
+    data.toneMapped = this.toneMapped;
+    data.name = this.name;
+    if ((this as any).color && (this as any).color.isColor) data.color = (this as any).color.getHex();
+    if (material.roughness !== undefined) data.roughness = material.roughness;
+    if (material.metalness !== undefined) data.metalness = material.metalness;
+    if (material.sheen !== undefined) data.sheen = material.sheen;
+    if (material.sheenColor && material.sheenColor.isColor) data.sheenColor = material.sheenColor.getHex();
+    if (material.sheenRoughness !== undefined) data.sheenRoughness = material.sheenRoughness;
+    if ((this as any).emissive && (this as any).emissive.isColor) data.emissive = (this as any).emissive.getHex();
+    if (material.emissiveIntensity !== undefined) data.emissiveIntensity = material.emissiveIntensity;
+    if ((this as any).specular && (this as any).specular.isColor) data.specular = (this as any).specular.getHex();
+    if (material.specularIntensity !== undefined) data.specularIntensity = material.specularIntensity;
     if ((this as any).specularColor && (this as any).specularColor.isColor)
-      (data as any).specularColor = (this as any).specularColor.getHex();
-    if (material.shininess !== undefined) (data as any).shininess = material.shininess;
-    if (material.clearcoat !== undefined) (data as any).clearcoat = material.clearcoat;
-    if (material.clearcoatRoughness !== undefined) (data as any).clearcoatRoughness = material.clearcoatRoughness;
-    if (material.diffuseRoughness !== undefined) (data as any).diffuseRoughness = material.diffuseRoughness;
+      data.specularColor = (this as any).specularColor.getHex();
+    if (material.shininess !== undefined) data.shininess = material.shininess;
+    if (material.clearcoat !== undefined) data.clearcoat = material.clearcoat;
+    if (material.clearcoatRoughness !== undefined) data.clearcoatRoughness = material.clearcoatRoughness;
+    if (material.diffuseRoughness !== undefined) data.diffuseRoughness = material.diffuseRoughness;
     if (material.diffuseRoughnessMap && material.diffuseRoughnessMap.isTexture) {
-      (data as any).diffuseRoughnessMap = material.diffuseRoughnessMap.toJSON(meta).uuid;
+      data.diffuseRoughnessMap = material.diffuseRoughnessMap.toJSON(meta).uuid;
     }
     if (material.clearcoatMap && material.clearcoatMap.isTexture) {
-      (data as any).clearcoatMap = material.clearcoatMap.toJSON(meta).uuid;
+      data.clearcoatMap = material.clearcoatMap.toJSON(meta).uuid;
     }
     if (material.clearcoatRoughnessMap && material.clearcoatRoughnessMap.isTexture) {
-      (data as any).clearcoatRoughnessMap = material.clearcoatRoughnessMap.toJSON(meta).uuid;
+      data.clearcoatRoughnessMap = material.clearcoatRoughnessMap.toJSON(meta).uuid;
     }
     if (material.clearcoatNormalMap && material.clearcoatNormalMap.isTexture) {
-      (data as any).clearcoatNormalMap = material.clearcoatNormalMap.toJSON(meta).uuid;
-      (data as any).clearcoatNormalScale = material.clearcoatNormalScale!.toArray();
+      data.clearcoatNormalMap = material.clearcoatNormalMap.toJSON(meta).uuid;
+      data.clearcoatNormalScale = material.clearcoatNormalScale!.toArray();
     }
     if (material.sheenColorMap && material.sheenColorMap.isTexture) {
-      (data as any).sheenColorMap = material.sheenColorMap.toJSON(meta).uuid;
+      data.sheenColorMap = material.sheenColorMap.toJSON(meta).uuid;
     }
     if (material.sheenRoughnessMap && material.sheenRoughnessMap.isTexture) {
-      (data as any).sheenRoughnessMap = material.sheenRoughnessMap.toJSON(meta).uuid;
+      data.sheenRoughnessMap = material.sheenRoughnessMap.toJSON(meta).uuid;
     }
-    if (material.dispersion !== undefined) (data as any).dispersion = material.dispersion;
-    if (material.retroreflectivity !== undefined) (data as any).retroreflectivity = material.retroreflectivity;
-    if (material.iridescence !== undefined) (data as any).iridescence = material.iridescence;
-    if (material.iridescenceIOR !== undefined) (data as any).iridescenceIOR = material.iridescenceIOR;
+    if (material.dispersion !== undefined) data.dispersion = material.dispersion;
+    if (material.retroreflectivity !== undefined) data.retroreflectivity = material.retroreflectivity;
+    if (material.iridescence !== undefined) data.iridescence = material.iridescence;
+    if (material.iridescenceIOR !== undefined) data.iridescenceIOR = material.iridescenceIOR;
     if (material.iridescenceThicknessMinimum !== undefined)
-      (data as any).iridescenceThicknessMinimum = material.iridescenceThicknessMinimum;
+      data.iridescenceThicknessMinimum = material.iridescenceThicknessMinimum;
     if (material.iridescenceThicknessMaximum !== undefined)
-      (data as any).iridescenceThicknessMaximum = material.iridescenceThicknessMaximum;
+      data.iridescenceThicknessMaximum = material.iridescenceThicknessMaximum;
     if (material.iridescenceMap && material.iridescenceMap.isTexture) {
-      (data as any).iridescenceMap = material.iridescenceMap.toJSON(meta).uuid;
+      data.iridescenceMap = material.iridescenceMap.toJSON(meta).uuid;
     }
     if (material.iridescenceThicknessMap && material.iridescenceThicknessMap.isTexture) {
-      (data as any).iridescenceThicknessMap = material.iridescenceThicknessMap.toJSON(meta).uuid;
+      data.iridescenceThicknessMap = material.iridescenceThicknessMap.toJSON(meta).uuid;
     }
-    if (material.anisotropy !== undefined) (data as any).anisotropy = material.anisotropy;
-    if (material.anisotropyRotation !== undefined) (data as any).anisotropyRotation = material.anisotropyRotation;
+    if (material.anisotropy !== undefined) data.anisotropy = material.anisotropy;
+    if (material.anisotropyRotation !== undefined) data.anisotropyRotation = material.anisotropyRotation;
     if (material.anisotropyMap && material.anisotropyMap.isTexture) {
-      (data as any).anisotropyMap = material.anisotropyMap.toJSON(meta).uuid;
+      data.anisotropyMap = material.anisotropyMap.toJSON(meta).uuid;
     }
-    if (material.map && material.map.isTexture) (data as any).map = material.map.toJSON(meta).uuid;
-    if (material.matcap && material.matcap.isTexture) (data as any).matcap = material.matcap.toJSON(meta).uuid;
-    if (material.alphaMap && material.alphaMap.isTexture) (data as any).alphaMap = material.alphaMap.toJSON(meta).uuid;
+    if (material.map && material.map.isTexture) data.map = material.map.toJSON(meta).uuid;
+    if (material.matcap && material.matcap.isTexture) data.matcap = material.matcap.toJSON(meta).uuid;
+    if (material.alphaMap && material.alphaMap.isTexture) data.alphaMap = material.alphaMap.toJSON(meta).uuid;
     if (material.lightMap && material.lightMap.isTexture) {
-      (data as any).lightMap = material.lightMap.toJSON(meta).uuid;
-      (data as any).lightMapIntensity = material.lightMapIntensity;
+      data.lightMap = material.lightMap.toJSON(meta).uuid;
+      data.lightMapIntensity = material.lightMapIntensity;
     }
     if (material.aoMap && material.aoMap.isTexture) {
-      (data as any).aoMap = material.aoMap.toJSON(meta).uuid;
-      (data as any).aoMapIntensity = material.aoMapIntensity;
+      data.aoMap = material.aoMap.toJSON(meta).uuid;
+      data.aoMapIntensity = material.aoMapIntensity;
     }
     if (material.bumpMap && material.bumpMap.isTexture) {
-      (data as any).bumpMap = material.bumpMap.toJSON(meta).uuid;
-      (data as any).bumpScale = material.bumpScale;
+      data.bumpMap = material.bumpMap.toJSON(meta).uuid;
+      data.bumpScale = material.bumpScale;
     }
     if (material.normalMap && material.normalMap.isTexture) {
-      (data as any).normalMap = material.normalMap.toJSON(meta).uuid;
-      (data as any).normalMapType = material.normalMapType;
-      (data as any).normalScale = material.normalScale!.toArray();
+      data.normalMap = material.normalMap.toJSON(meta).uuid;
+      data.normalMapType = material.normalMapType;
+      data.normalScale = material.normalScale!.toArray();
     }
     if (material.displacementMap && material.displacementMap.isTexture) {
-      (data as any).displacementMap = material.displacementMap.toJSON(meta).uuid;
-      (data as any).displacementScale = material.displacementScale;
-      (data as any).displacementBias = material.displacementBias;
+      data.displacementMap = material.displacementMap.toJSON(meta).uuid;
+      data.displacementScale = material.displacementScale;
+      data.displacementBias = material.displacementBias;
     }
     if (material.roughnessMap && material.roughnessMap.isTexture)
-      (data as any).roughnessMap = material.roughnessMap.toJSON(meta).uuid;
+      data.roughnessMap = material.roughnessMap.toJSON(meta).uuid;
     if (material.metalnessMap && material.metalnessMap.isTexture)
-      (data as any).metalnessMap = material.metalnessMap.toJSON(meta).uuid;
+      data.metalnessMap = material.metalnessMap.toJSON(meta).uuid;
     if (material.emissiveMap && material.emissiveMap.isTexture)
-      (data as any).emissiveMap = material.emissiveMap.toJSON(meta).uuid;
+      data.emissiveMap = material.emissiveMap.toJSON(meta).uuid;
     if (material.specularMap && material.specularMap.isTexture)
-      (data as any).specularMap = material.specularMap.toJSON(meta).uuid;
+      data.specularMap = material.specularMap.toJSON(meta).uuid;
     if (material.specularIntensityMap && material.specularIntensityMap.isTexture)
-      (data as any).specularIntensityMap = material.specularIntensityMap.toJSON(meta).uuid;
+      data.specularIntensityMap = material.specularIntensityMap.toJSON(meta).uuid;
     if (material.specularColorMap && material.specularColorMap.isTexture)
-      (data as any).specularColorMap = material.specularColorMap.toJSON(meta).uuid;
+      data.specularColorMap = material.specularColorMap.toJSON(meta).uuid;
     if (material.envMap && material.envMap.isTexture) {
-      (data as any).envMap = material.envMap.toJSON(meta).uuid;
-      if (material.combine !== undefined) (data as any).combine = material.combine;
+      data.envMap = material.envMap.toJSON(meta).uuid;
+      if (material.combine !== undefined) data.combine = material.combine;
     }
-    if ((this as any).envMapRotation !== undefined)
-      (data as any).envMapRotation = (this as any).envMapRotation.toArray();
-    if (material.envMapIntensity !== undefined) (data as any).envMapIntensity = material.envMapIntensity;
-    if (material.reflectivity !== undefined) (data as any).reflectivity = material.reflectivity;
-    if (material.refractionRatio !== undefined) (data as any).refractionRatio = material.refractionRatio;
+    if ((this as any).envMapRotation !== undefined) data.envMapRotation = (this as any).envMapRotation.toArray();
+    if (material.envMapIntensity !== undefined) data.envMapIntensity = material.envMapIntensity;
+    if (material.reflectivity !== undefined) data.reflectivity = material.reflectivity;
+    if (material.refractionRatio !== undefined) data.refractionRatio = material.refractionRatio;
     if (material.gradientMap && material.gradientMap.isTexture) {
-      (data as any).gradientMap = material.gradientMap.toJSON(meta).uuid;
+      data.gradientMap = material.gradientMap.toJSON(meta).uuid;
     }
-    if (material.transmission !== undefined) (data as any).transmission = material.transmission;
+    if (material.transmission !== undefined) data.transmission = material.transmission;
     if (material.transmissionMap && material.transmissionMap.isTexture)
-      (data as any).transmissionMap = material.transmissionMap.toJSON(meta).uuid;
-    if (material.thickness !== undefined) (data as any).thickness = material.thickness;
+      data.transmissionMap = material.transmissionMap.toJSON(meta).uuid;
+    if (material.thickness !== undefined) data.thickness = material.thickness;
     if (material.thicknessMap && material.thicknessMap.isTexture)
-      (data as any).thicknessMap = material.thicknessMap.toJSON(meta).uuid;
-    if (material.attenuationDistance !== undefined) (data as any).attenuationDistance = material.attenuationDistance;
-    if ((this as any).attenuationColor !== undefined)
-      (data as any).attenuationColor = (this as any).attenuationColor.getHex();
-    if (material.size !== undefined) (data as any).size = material.size;
-    if (material.sizeAttenuation !== undefined) (data as any).sizeAttenuation = material.sizeAttenuation;
+      data.thicknessMap = material.thicknessMap.toJSON(meta).uuid;
+    if (material.attenuationDistance !== undefined) data.attenuationDistance = material.attenuationDistance;
+    if ((this as any).attenuationColor !== undefined) data.attenuationColor = (this as any).attenuationColor.getHex();
+    if (material.size !== undefined) data.size = material.size;
+    if (material.sizeAttenuation !== undefined) data.sizeAttenuation = material.sizeAttenuation;
     if (Array.isArray(this.clippingPlanes) && this.clippingPlanes.length > 0) {
-      (data as any).clippingPlanes = this.clippingPlanes.map((plane: Plane) => plane.toJSON());
+      data.clippingPlanes = this.clippingPlanes.map((plane: Plane) => plane.toJSON());
     }
     // rotation (SpriteMaterial)
-    if (material.rotation !== undefined) (data as any).rotation = material.rotation;
+    if (material.rotation !== undefined) data.rotation = material.rotation;
     // depthPacking (MeshDepthMaterial)
-    if (material.depthPacking !== undefined) (data as any).depthPacking = material.depthPacking;
-    if (material.linewidth !== undefined) (data as any).linewidth = material.linewidth;
-    if (material.linecap !== undefined) (data as any).linecap = material.linecap;
-    if (material.linejoin !== undefined) (data as any).linejoin = material.linejoin;
-    if (material.dashSize !== undefined) (data as any).dashSize = material.dashSize;
-    if (material.gapSize !== undefined) (data as any).gapSize = material.gapSize;
-    if (material.scale !== undefined) (data as any).scale = material.scale;
-    if (material.wireframe !== undefined) (data as any).wireframe = material.wireframe;
-    if (material.wireframeLinewidth !== undefined) (data as any).wireframeLinewidth = material.wireframeLinewidth;
-    if (material.wireframeLinecap !== undefined) (data as any).wireframeLinecap = material.wireframeLinecap;
-    if (material.wireframeLinejoin !== undefined) (data as any).wireframeLinejoin = material.wireframeLinejoin;
-    if (material.flatShading !== undefined) (data as any).flatShading = material.flatShading;
-    if (material.fog !== undefined) (data as any).fog = material.fog;
-    if (Object.keys(this.userData).length > 0) (data as any).userData = this.userData;
+    if (material.depthPacking !== undefined) data.depthPacking = material.depthPacking;
+    if (material.linewidth !== undefined) data.linewidth = material.linewidth;
+    if (material.linecap !== undefined) data.linecap = material.linecap;
+    if (material.linejoin !== undefined) data.linejoin = material.linejoin;
+    if (material.dashSize !== undefined) data.dashSize = material.dashSize;
+    if (material.gapSize !== undefined) data.gapSize = material.gapSize;
+    if (material.scale !== undefined) data.scale = material.scale;
+    if (material.wireframe !== undefined) data.wireframe = material.wireframe;
+    if (material.wireframeLinewidth !== undefined) data.wireframeLinewidth = material.wireframeLinewidth;
+    if (material.wireframeLinecap !== undefined) data.wireframeLinecap = material.wireframeLinecap;
+    if (material.wireframeLinejoin !== undefined) data.wireframeLinejoin = material.wireframeLinejoin;
+    if (material.flatShading !== undefined) data.flatShading = material.flatShading;
+    if (material.fog !== undefined) data.fog = material.fog;
+    if (Object.keys(this.userData).length > 0) data.userData = this.userData;
     // TODO: Copied from Object3D.toJSON
     function extractFromCache(cache?: any) {
       const values: any[] = [];
@@ -791,8 +787,8 @@ export class Material extends EventDispatcher {
     if (isRootObject) {
       const textures = extractFromCache(meta.textures);
       const images = extractFromCache(meta.images);
-      if (textures.length > 0) (data as any).textures = textures;
-      if (images.length > 0) (data as any).images = images;
+      if (textures.length > 0) data.textures = textures;
+      if (images.length > 0) data.images = images;
     }
     return data;
   }

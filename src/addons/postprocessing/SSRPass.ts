@@ -498,7 +498,7 @@ export class SSRPass extends Pass {
     // render metalnesses
 
     if (this.selective) {
-      this._renderMetalness(renderer, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
+      this._renderMetalness(renderer, this.metalnessRenderTarget, 0, 0);
     }
 
     // render SSR
@@ -676,9 +676,6 @@ export class SSRPass extends Pass {
     renderer.setRenderTarget(renderTarget);
     renderer.autoClear = false;
 
-    clearColor = (overrideMaterial as any).clearColor || clearColor;
-    clearAlpha = (overrideMaterial as any).clearAlpha || clearAlpha;
-
     if (clearColor !== undefined && clearColor !== null) {
       renderer.setClearColor(clearColor);
       renderer.setClearAlpha(clearAlpha || 0.0);
@@ -696,13 +693,7 @@ export class SSRPass extends Pass {
     renderer.setClearAlpha(originalClearAlpha);
   }
 
-  _renderMetalness(
-    renderer: WebGLRenderer,
-    overrideMaterial: Material,
-    renderTarget: RT,
-    clearColor?: number | null,
-    clearAlpha?: number,
-  ): void {
+  _renderMetalness(renderer: WebGLRenderer, renderTarget: RT, clearColor?: number | null, clearAlpha?: number): void {
     this.originalClearColor.copy(renderer.getClearColor(this.tempColor));
     const originalClearAlpha = renderer.getClearAlpha();
     const originalAutoClear = renderer.autoClear;
@@ -713,9 +704,6 @@ export class SSRPass extends Pass {
     renderer.autoClear = false;
     this.scene.background = null;
     this.scene.fog = null;
-
-    clearColor = (overrideMaterial as any).clearColor || clearColor;
-    clearAlpha = (overrideMaterial as any).clearAlpha || clearAlpha;
 
     if (clearColor !== undefined && clearColor !== null) {
       renderer.setClearColor(clearColor);

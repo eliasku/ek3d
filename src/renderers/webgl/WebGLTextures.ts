@@ -10,7 +10,7 @@ import type { TextureSource } from "../../textures/TextureSource";
 import type { VideoTexture } from "../../textures/VideoTexture";
 import type { HTMLTexture } from "../../textures/HTMLTexture";
 import type { ExternalTexture } from "../../textures/ExternalTexture";
-import type { DepthTexture } from "../../textures/DepthTexture";
+import type { DepthTexture, DepthTextureImage } from "../../textures/DepthTexture";
 import type { CubeDepthTexture } from "../../textures/CubeDepthTexture";
 import type { DataTexture, DataTextureImage } from "../../textures/DataTexture";
 import type { DataArrayTexture } from "../../textures/DataArrayTexture";
@@ -1685,7 +1685,7 @@ export class WebGLTextures {
     // upload an empty depth texture with framebuffer size
     const image = isCube
       ? (renderTarget.depthTexture as CubeDepthTexture).image[0]
-      : (renderTarget.depthTexture.image as Exclude<DepthTexture["image"], unknown[]>);
+      : (renderTarget.depthTexture.image as DepthTextureImage);
     if (
       !textureProperties.__webglTexture ||
       image.width !== renderTarget.width ||

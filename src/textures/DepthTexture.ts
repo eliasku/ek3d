@@ -1,6 +1,13 @@
 import { TextureSource } from "./TextureSource";
 import { Texture } from "./Texture";
 import { TextureFilter, TextureType, PixelFormat, Mapping, Wrapping } from "../constants";
+
+export interface DepthTextureImage {
+  width: number;
+  height: number;
+  depth: number;
+}
+
 /**
  * This class can be used to automatically save the depth information of a
  * rendering into a texture.
@@ -104,11 +111,11 @@ export class DepthTexture extends Texture {
     return data;
   }
 
-  get image(): { width: number; height: number; depth: number } | { width: number; height: number; depth: number }[] {
+  get image(): DepthTextureImage | DepthTextureImage[] {
     return this.source.data;
   }
 
-  set image(value: DepthTexture["image"]) {
+  set image(value: DepthTextureImage | DepthTextureImage[]) {
     this.source.data = value;
   }
 }

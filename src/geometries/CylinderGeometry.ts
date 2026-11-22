@@ -2,6 +2,18 @@ import { BufferGeometry } from "../core/BufferGeometry";
 import { Float32BufferAttribute } from "../core/BufferAttribute";
 import { Vector3 } from "../math/Vector3";
 import { Vector2 } from "../math/Vector2";
+
+export interface CylinderGeometryParameters {
+  radiusTop?: number;
+  radiusBottom?: number;
+  height: number;
+  radialSegments: number;
+  heightSegments: number;
+  openEnded: boolean;
+  thetaStart: number;
+  thetaLength: number;
+}
+
 /**
  * A geometry class for representing a cylinder.
  *
@@ -22,16 +34,7 @@ import { Vector2 } from "../math/Vector2";
  * @demo scenes/geometry-browser.html#CylinderGeometry
  */
 export class CylinderGeometry extends BufferGeometry {
-  parameters: {
-    radiusTop?: number;
-    radiusBottom?: number;
-    height: number;
-    radialSegments: number;
-    heightSegments: number;
-    openEnded: boolean;
-    thetaStart: number;
-    thetaLength: number;
-  };
+  parameters: CylinderGeometryParameters;
 
   /**
    * Constructs a new cylinder geometry.
@@ -231,7 +234,7 @@ export class CylinderGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<CylinderGeometry["parameters"]>): CylinderGeometry {
+  static fromJSON(data: Partial<CylinderGeometryParameters>): CylinderGeometry {
     return new CylinderGeometry(
       data.radiusTop,
       data.radiusBottom,

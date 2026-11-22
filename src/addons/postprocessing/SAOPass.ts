@@ -406,8 +406,6 @@ export class SAOPass extends Pass {
     renderer.setRenderTarget(renderTarget);
     renderer.autoClear = false;
 
-    clearColor = (overrideMaterial as any).clearColor || clearColor;
-    clearAlpha = (overrideMaterial as any).clearAlpha || clearAlpha;
     if (clearColor !== undefined && clearColor !== null) {
       renderer.setClearColor(clearColor);
       renderer.setClearAlpha(clearAlpha || 0.0);

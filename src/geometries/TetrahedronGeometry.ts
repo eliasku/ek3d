@@ -1,4 +1,10 @@
 import { PolyhedronGeometry } from "./PolyhedronGeometry";
+
+export interface TetrahedronGeometryParameters {
+  radius: number;
+  detail: number;
+}
+
 /**
  * A geometry class for representing an tetrahedron.
  *
@@ -19,7 +25,7 @@ import { PolyhedronGeometry } from "./PolyhedronGeometry";
  * @demo scenes/geometry-browser.html#TetrahedronGeometry
  */
 export class TetrahedronGeometry extends PolyhedronGeometry {
-  parameters: { radius: number; detail: number };
+  parameters: TetrahedronGeometryParameters;
 
   /**
    * Constructs a new tetrahedron geometry.
@@ -53,7 +59,7 @@ export class TetrahedronGeometry extends PolyhedronGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<TetrahedronGeometry["parameters"]>): TetrahedronGeometry {
+  static fromJSON(data: Partial<TetrahedronGeometryParameters>): TetrahedronGeometry {
     return new TetrahedronGeometry(data.radius, data.detail);
   }
 }

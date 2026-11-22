@@ -353,6 +353,32 @@ test("defining animation utility functions preserve sorting, flattening and arra
   flattenJSON([{ time: 0, value: [1, 2] }, { time: 1 }, { time: 2, value: [3, 4] }], times, values, "value");
   assert.deepEqual(times, [0, 2]);
   assert.deepEqual(values, [1, 2, 3, 4]);
+  const labels: string[] = [];
+  flattenJSON([{ time: 0 }, { time: 1, label: "idle" }, { time: 2, label: "run" }], [], labels, "label");
+  flattenJSON([{ time: 3, label: ["stop", "rest"] }], [], labels, "label");
+  assert.deepEqual(labels, ["idle", "run", "stop", "rest"]);
+  const flags: boolean[] = [];
+  flattenJSON(
+    [
+      { time: 0, value: false },
+      { time: 1, value: true },
+    ],
+    [],
+    flags,
+    "value",
+  );
+  flattenJSON([{ time: 2, value: [false, true] }], [], flags, "value");
+  assert.deepEqual(flags, [false, true, false, true]);
+  const rotations = [9];
+  const rotationTimes = [-1];
+  flattenJSON(
+    [{ time: 0 }, { time: 1, value: new Quaternion(0, 0, 0, 1) }, { time: 2 }],
+    rotationTimes,
+    rotations,
+    "value",
+  );
+  assert.deepEqual(rotationTimes, [-1, 1]);
+  assert.deepEqual(rotations, [9, 0, 0, 0, 1]);
   assert.equal(hasTangents(undefined), false);
   assert.equal(hasTangents({ inTangents: typed, outTangents: typed }), true);
 });

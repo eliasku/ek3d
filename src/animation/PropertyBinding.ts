@@ -26,6 +26,7 @@ export interface AnimationBinding {
   unbind(): void;
 }
 type BoundProperty = AnimationBuffer & {
+  [key: string]: unknown;
   isColor?: boolean;
   isEuler?: boolean;
   isMatrix3?: boolean;
@@ -168,10 +169,10 @@ export class PropertyBinding {
   rootNode: Object3D;
   getValue: BindingAccessor;
   setValue: BindingAccessor;
-  targetObject: any;
+  targetObject: Record<string, unknown> | undefined;
   resolvedProperty: BoundProperty | undefined;
-  propertyIndex: any;
-  propertyName: any;
+  propertyIndex: string | number | undefined;
+  propertyName: string | undefined;
   static Composite: typeof Composite = Composite;
 
   get BindingType(): typeof _bindingType {
@@ -251,13 +252,11 @@ export class PropertyBinding {
     root: Object3D | AnimationObjectGroup,
     path: string,
     parsedPath?: ParsedTrackPath,
-  ): PropertyBinding | Composite;
-  static create(root: any, path: string, parsedPath?: ParsedTrackPath): PropertyBinding | Composite {
-    if (!(root && root.isAnimationObjectGroup)) {
-      return new PropertyBinding(root, path, parsedPath);
-    } else {
+  ): PropertyBinding | Composite {
+    if (root && "isAnimationObjectGroup" in root && root.isAnimationObjectGroup) {
       return new PropertyBinding.Composite(root, path, parsedPath);
     }
+    return new PropertyBinding(root as Object3D, path, parsedPath);
   }
   /**
    * Replaces spaces with underscores and removes unsupported characters from
@@ -292,23 +291,24 @@ export class PropertyBinding {
     if (matches === null) {
       throw new Error("THREE.PropertyBinding: Cannot parse trackName: " + trackName);
     }
-    const results: any = {
+    const results: ParsedTrackPath = {
       // directoryName: matches[ 1 ], // (tschw) currently unused
-      nodeName: (matches as any)[2],
-      objectName: (matches as any)[3],
-      objectIndex: (matches as any)[4],
-      propertyName: (matches as any)[5], // required
-      propertyIndex: (matches as any)[6],
+      nodeName: matches[2],
+      objectName: matches[3],
+      objectIndex: matches[4],
+      propertyName: matches[5], // required
+      propertyIndex: matches[6],
     };
-    const lastDot = results.nodeName && results.nodeName.lastIndexOf(".");
-    if (lastDot !== undefined && lastDot !== -1) {
-      const objectName = results.nodeName.substring(lastDot + 1);
+    const nodeName = results.nodeName;
+    const lastDot = nodeName?.lastIndexOf(".");
+    if (nodeName !== undefined && lastDot !== undefined && lastDot !== -1) {
+      const objectName = nodeName.substring(lastDot + 1);
       // Object names must be checked against an allowlist. Otherwise, there
       // is no way to parse 'foo.bar.baz': 'baz' must be a property, but
       // 'bar' could be the objectName, or part of a nodeName (which can
       // include '.' characters).
       if (_supportedObjectNames.indexOf(objectName) !== -1) {
-        results.nodeName = results.nodeName.substring(0, lastDot);
+        results.nodeName = nodeName.substring(0, lastDot);
         results.objectName = objectName;
       }
     }
@@ -326,28 +326,39 @@ export class PropertyBinding {
    * @param nodeName - The name of the node.
    * @return The found node. Returns `null` if no object was found.
    */
-  static findNode(root: Object3D | AnimationObjectGroup, nodeName: string | number | undefined): Object3D | null;
-  static findNode(root: any, nodeName?: any): Object3D | null {
+  static findNode(root: Object3D, nodeName: string | number | undefined): Object3D | null;
+  static findNode(
+    root: Object3D | AnimationObjectGroup,
+    nodeName: string | number | undefined,
+  ): Object3D | AnimationObjectGroup | null;
+  static findNode(
+    root: Object3D | AnimationObjectGroup,
+    nodeName: string | number | undefined,
+  ): Object3D | AnimationObjectGroup | null {
+    const node = root as typeof root &
+      Partial<Pick<Object3D, "name" | "children">> & {
+        skeleton?: { getBoneByName(name: string | number): Object3D | undefined };
+      };
     if (
       nodeName === undefined ||
       nodeName === "" ||
       nodeName === "." ||
       nodeName === -1 ||
-      nodeName === root.name ||
+      nodeName === node.name ||
       nodeName === root.uuid
     ) {
       return root;
     }
     // search into skeleton bones.
-    if (root.skeleton) {
-      const bone = root.skeleton.getBoneByName(nodeName);
+    if (node.skeleton) {
+      const bone = node.skeleton.getBoneByName(nodeName);
       if (bone !== undefined) {
         return bone;
       }
     }
     // search into node subtree.
-    if (root.children) {
-      const searchNodeSubtree = function (children?: any): Object3D | null {
+    if (node.children) {
+      const searchNodeSubtree = function (children: Object3D[]): Object3D | null {
         for (let i = 0; i < children.length; i++) {
           const childNode = children[i];
           if (childNode.name === nodeName || childNode.uuid === nodeName) {
@@ -358,7 +369,7 @@ export class PropertyBinding {
         }
         return null;
       };
-      const subTreeNode = searchNodeSubtree(root.children);
+      const subTreeNode = searchNodeSubtree(node.children);
       if (subTreeNode) {
         return subTreeNode;
       }
@@ -370,7 +381,7 @@ export class PropertyBinding {
   _setValue_unavailable() {}
   // Getters
   _getValue_direct(buffer: AnimationBuffer, offset: number) {
-    buffer[offset] = this.targetObject[this.propertyName];
+    buffer[offset] = this.targetObject![this.propertyName!] as AnimationBuffer[number];
   }
   _getValue_array(buffer: AnimationBuffer, offset: number) {
     const source = this.resolvedProperty!;
@@ -379,22 +390,22 @@ export class PropertyBinding {
     }
   }
   _getValue_arrayElement(buffer: AnimationBuffer, offset: number) {
-    buffer[offset] = this.resolvedProperty![this.propertyIndex];
+    buffer[offset] = this.resolvedProperty![this.propertyIndex!] as AnimationBuffer[number];
   }
   _getValue_toArray(buffer: AnimationBuffer, offset: number) {
     readMathProperty(this.resolvedProperty!, buffer, offset);
   }
   // Direct
   _setValue_direct(buffer: AnimationBuffer, offset: number) {
-    this.targetObject[this.propertyName] = buffer[offset];
+    this.targetObject![this.propertyName!] = buffer[offset];
   }
   _setValue_direct_setNeedsUpdate(buffer: AnimationBuffer, offset: number) {
-    this.targetObject[this.propertyName] = buffer[offset];
-    this.targetObject.needsUpdate = true;
+    this.targetObject![this.propertyName!] = buffer[offset];
+    this.targetObject!.needsUpdate = true;
   }
   _setValue_direct_setMatrixWorldNeedsUpdate(buffer: AnimationBuffer, offset: number) {
-    this.targetObject[this.propertyName] = buffer[offset];
-    this.targetObject.matrixWorldNeedsUpdate = true;
+    this.targetObject![this.propertyName!] = buffer[offset];
+    this.targetObject!.matrixWorldNeedsUpdate = true;
   }
   // EntireArray
   _setValue_array(buffer: AnimationBuffer, offset: number) {
@@ -408,26 +419,26 @@ export class PropertyBinding {
     for (let i = 0, n = dest.length; i !== n; ++i) {
       dest[i] = buffer[offset++];
     }
-    this.targetObject.needsUpdate = true;
+    this.targetObject!.needsUpdate = true;
   }
   _setValue_array_setMatrixWorldNeedsUpdate(buffer: AnimationBuffer, offset: number) {
     const dest = this.resolvedProperty!;
     for (let i = 0, n = dest.length; i !== n; ++i) {
       dest[i] = buffer[offset++];
     }
-    this.targetObject.matrixWorldNeedsUpdate = true;
+    this.targetObject!.matrixWorldNeedsUpdate = true;
   }
   // ArrayElement
   _setValue_arrayElement(buffer: AnimationBuffer, offset: number) {
-    this.resolvedProperty![this.propertyIndex] = buffer[offset];
+    this.resolvedProperty![this.propertyIndex!] = buffer[offset];
   }
   _setValue_arrayElement_setNeedsUpdate(buffer: AnimationBuffer, offset: number) {
-    this.resolvedProperty![this.propertyIndex] = buffer[offset];
-    this.targetObject.needsUpdate = true;
+    this.resolvedProperty![this.propertyIndex!] = buffer[offset];
+    this.targetObject!.needsUpdate = true;
   }
   _setValue_arrayElement_setMatrixWorldNeedsUpdate(buffer: AnimationBuffer, offset: number) {
-    this.resolvedProperty![this.propertyIndex] = buffer[offset];
-    this.targetObject.matrixWorldNeedsUpdate = true;
+    this.resolvedProperty![this.propertyIndex!] = buffer[offset];
+    this.targetObject!.matrixWorldNeedsUpdate = true;
   }
   // HasToFromArray
   _setValue_fromArray(buffer: AnimationBuffer, offset: number) {
@@ -435,11 +446,11 @@ export class PropertyBinding {
   }
   _setValue_fromArray_setNeedsUpdate(buffer: AnimationBuffer, offset: number) {
     writeMathProperty(this.resolvedProperty!, buffer, offset);
-    this.targetObject.needsUpdate = true;
+    this.targetObject!.needsUpdate = true;
   }
   _setValue_fromArray_setMatrixWorldNeedsUpdate(buffer: AnimationBuffer, offset: number) {
     writeMathProperty(this.resolvedProperty!, buffer, offset);
-    this.targetObject.matrixWorldNeedsUpdate = true;
+    this.targetObject!.matrixWorldNeedsUpdate = true;
   }
   _getValue_unbound(targetArray: AnimationBuffer, offset: number) {
     this.bind();

@@ -19,6 +19,10 @@ export interface DataTextureImage {
   height: number;
 }
 
+export interface DataTexture3DImage extends DataTextureImage {
+  depth: number;
+}
+
 /**
  * Creates a texture directly from raw buffer data.
  *

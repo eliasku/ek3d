@@ -1,4 +1,15 @@
 import { CylinderGeometry } from "./CylinderGeometry";
+
+export interface ConeGeometryParameters {
+  radius: number;
+  height: number;
+  radialSegments: number;
+  heightSegments: number;
+  openEnded: boolean;
+  thetaStart: number;
+  thetaLength: number;
+}
+
 /**
  * A geometry class for representing a cone.
  *
@@ -19,15 +30,7 @@ import { CylinderGeometry } from "./CylinderGeometry";
  * @demo scenes/geometry-browser.html#ConeGeometry
  */
 export class ConeGeometry extends CylinderGeometry {
-  parameters: {
-    radius: number;
-    height: number;
-    radialSegments: number;
-    heightSegments: number;
-    openEnded: boolean;
-    thetaStart: number;
-    thetaLength: number;
-  };
+  parameters: ConeGeometryParameters;
 
   /**
    * Constructs a new cone geometry.
@@ -78,7 +81,7 @@ export class ConeGeometry extends CylinderGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<ConeGeometry["parameters"]>): ConeGeometry {
+  static fromJSON(data: Partial<ConeGeometryParameters>): ConeGeometry {
     return new ConeGeometry(
       data.radius,
       data.height,

@@ -5,8 +5,19 @@ import type { Matrix3 } from "../math/Matrix3";
 import type { Matrix4 } from "../math/Matrix4";
 import { Vector3 } from "../math/Vector3";
 import { BufferAttribute } from "./BufferAttribute";
+import type { BufferAttributeJSON } from "./BufferAttribute";
 import { denormalize, normalize, getNormalizationScale } from "../math/MathUtils";
 import { log } from "../utils";
+
+export interface InterleavedBufferAttributeJSON {
+  isInterleavedBufferAttribute: true;
+  itemSize: number;
+  data: string;
+  offset: number;
+  normalized: boolean;
+  name?: string;
+}
+
 const _vector = /*@__PURE__*/ new Vector3();
 /**
  * An alternative version of a buffer attribute with interleaved data. Interleaved
@@ -369,7 +380,7 @@ export class InterleavedBufferAttribute {
    * @param [data] - An optional value holding meta information about the serialization.
    * @return A JSON object representing the serialized buffer attribute.
    */
-  toJSON(data?: InterleavedBufferSerializationData) {
+  toJSON(data?: InterleavedBufferSerializationData): BufferAttributeJSON | InterleavedBufferAttributeJSON {
     if (data === undefined) {
       log(
         "InterleavedBufferAttribute.toJSON(): Serializing an interleaved buffer attribute will de-interleave buffer data.",

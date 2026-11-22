@@ -1,4 +1,10 @@
 import { PolyhedronGeometry } from "./PolyhedronGeometry";
+
+export interface OctahedronGeometryParameters {
+  radius: number;
+  detail: number;
+}
+
 /**
  * A geometry class for representing an octahedron.
  *
@@ -19,7 +25,7 @@ import { PolyhedronGeometry } from "./PolyhedronGeometry";
  * @demo scenes/geometry-browser.html#OctahedronGeometry
  */
 export class OctahedronGeometry extends PolyhedronGeometry {
-  parameters: { radius: number; detail: number };
+  parameters: OctahedronGeometryParameters;
 
   /**
    * Constructs a new octahedron geometry.
@@ -53,7 +59,7 @@ export class OctahedronGeometry extends PolyhedronGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<OctahedronGeometry["parameters"]>): OctahedronGeometry {
+  static fromJSON(data: Partial<OctahedronGeometryParameters>): OctahedronGeometry {
     return new OctahedronGeometry(data.radius, data.detail);
   }
 }

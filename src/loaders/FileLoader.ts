@@ -190,7 +190,7 @@ export class FileLoader extends Loader<unknown, string> {
               // sniff encoding
               const re = /charset="?([^;"\s]*)"?/i;
               const exec = re.exec(mimeType);
-              const label = exec && (exec as any)[1] ? (exec as any)[1].toLowerCase() : undefined;
+              const label = exec && exec[1] ? exec[1].toLowerCase() : undefined;
               const decoder = new TextDecoder(label);
               return response.arrayBuffer().then((ab: ArrayBuffer) => decoder.decode(ab));
             }

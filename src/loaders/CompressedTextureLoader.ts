@@ -2,7 +2,7 @@ import type { LoadingManager } from "./LoadingManager";
 import { TextureFilter, PixelFormat } from "../constants";
 import { FileLoader } from "./FileLoader";
 import { CompressedTexture } from "../textures/CompressedTexture";
-import type { CompressedTextureFace } from "../textures/CompressedTexture";
+import type { CompressedTextureFace, CompressedTextureMipmap } from "../textures/CompressedTexture";
 import { Loader } from "./Loader";
 import { error } from "../utils";
 /**
@@ -148,7 +148,7 @@ export interface CompressedTextureData {
   /** Texture format. */
   format: PixelFormat;
   /** Texture data and dimensions for each mip level. */
-  mipmaps: CompressedTexture["mipmaps"];
+  mipmaps: CompressedTextureMipmap[];
   /** Number of mip levels per face. */
   mipmapCount: number;
   /** Whether the data represents a cube map. */

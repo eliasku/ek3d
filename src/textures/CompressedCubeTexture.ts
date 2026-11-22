@@ -43,7 +43,7 @@ export class CompressedCubeTexture extends CompressedTexture {
     return this.source.data;
   }
 
-  set image(value: CompressedCubeTexture["image"]) {
+  set image(value: CompressedTextureFace[]) {
     this.source.data = value;
   }
 }

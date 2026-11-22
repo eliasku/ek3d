@@ -1,27 +1,31 @@
 import { GL } from "../../GL";
 import { error } from "../../utils";
 import type { WebGLProgramInfo } from "./WebGLProgram";
+export interface WebGLMemoryInfo {
+  /** Number of active geometries. */
+  geometries: number;
+  /** Number of active textures. */
+  textures: number;
+}
+
+export interface WebGLRenderInfo {
+  /** Frame ID. */
+  frame: number;
+  /** Number of draw calls. */
+  calls: number;
+  /** Number of rendered triangle primitives. */
+  triangles: number;
+  /** Number of rendered point primitives. */
+  points: number;
+  /** Number of rendered line primitives. */
+  lines: number;
+}
+
 export interface WebGLInfoState {
   /** Information about allocated objects. */
-  memory: {
-    /** Number of active geometries. */
-    geometries: number;
-    /** Number of active textures. */
-    textures: number;
-  };
+  memory: WebGLMemoryInfo;
   /** Counts for the current frame. */
-  render: {
-    /** Frame ID. */
-    frame: number;
-    /** Number of draw calls. */
-    calls: number;
-    /** Number of rendered triangle primitives. */
-    triangles: number;
-    /** Number of rendered point primitives. */
-    points: number;
-    /** Number of rendered line primitives. */
-    lines: number;
-  };
+  render: WebGLRenderInfo;
   /** Shader programs used for rendering. */
   programs: WebGLProgramInfo[] | null;
   /** Whether the renderer automatically resets these counters. Defaults to true. */
@@ -31,18 +35,18 @@ export interface WebGLInfoState {
   update(count: number, mode: number, instanceCount: number): void;
 }
 export class WebGLInfo implements WebGLInfoState {
-  memory: WebGLInfoState["memory"] = {
+  memory: WebGLMemoryInfo = {
     geometries: 0,
     textures: 0,
   };
-  private readonly renderState: WebGLInfoState["render"] = {
+  private readonly renderState: WebGLRenderInfo = {
     frame: 0,
     calls: 0,
     triangles: 0,
     points: 0,
     lines: 0,
   };
-  render: WebGLInfoState["render"] = this.renderState;
+  render: WebGLRenderInfo = this.renderState;
   programs: WebGLProgramInfo[] | null = null;
   autoReset: boolean = true;
 

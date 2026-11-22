@@ -1,4 +1,10 @@
 import { PolyhedronGeometry } from "./PolyhedronGeometry";
+
+export interface IcosahedronGeometryParameters {
+  radius: number;
+  detail: number;
+}
+
 /**
  * A geometry class for representing an icosahedron.
  *
@@ -19,7 +25,7 @@ import { PolyhedronGeometry } from "./PolyhedronGeometry";
  * @demo scenes/geometry-browser.html#IcosahedronGeometry
  */
 export class IcosahedronGeometry extends PolyhedronGeometry {
-  parameters: { radius: number; detail: number };
+  parameters: IcosahedronGeometryParameters;
 
   /**
    * Constructs a new icosahedron geometry.
@@ -94,7 +100,7 @@ export class IcosahedronGeometry extends PolyhedronGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<IcosahedronGeometry["parameters"]>): IcosahedronGeometry {
+  static fromJSON(data: Partial<IcosahedronGeometryParameters>): IcosahedronGeometry {
     return new IcosahedronGeometry(data.radius, data.detail);
   }
 }

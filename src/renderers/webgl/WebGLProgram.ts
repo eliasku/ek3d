@@ -15,6 +15,13 @@ import type { ShaderMaterial } from "../../materials/ShaderMaterial";
 
 type AttributeLocations = Record<string, { type: number; location: number; locationSize: number }>;
 
+export interface WebGLProgramDiagnostics {
+  runnable: boolean;
+  programLog: string;
+  vertexShader: { log: string; prefix: string };
+  fragmentShader: { log: string; prefix: string };
+}
+
 /** A live shader program exposed for resource monitoring and diagnostics. */
 export interface WebGLProgramInfo {
   type: string;
@@ -25,12 +32,7 @@ export interface WebGLProgramInfo {
   program: globalThis.WebGLProgram;
   vertexShader: globalThis.WebGLShader;
   fragmentShader: globalThis.WebGLShader;
-  diagnostics?: {
-    runnable: boolean;
-    programLog: string;
-    vertexShader: { log: string; prefix: string };
-    fragmentShader: { log: string; prefix: string };
-  };
+  diagnostics?: WebGLProgramDiagnostics;
   getUniforms(): WebGLUniforms;
   getAttributes(): AttributeLocations;
   isReady(): boolean;
@@ -275,7 +277,7 @@ export class WebGLProgram implements WebGLProgramInfo {
   program: globalThis.WebGLProgram;
   vertexShader: globalThis.WebGLShader;
   fragmentShader: globalThis.WebGLShader;
-  diagnostics: WebGLProgramInfo["diagnostics"] = undefined;
+  diagnostics: WebGLProgramDiagnostics | undefined = undefined;
 
   constructor(
     renderer: WebGLRenderer,

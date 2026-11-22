@@ -4,6 +4,11 @@ import type { WebGLProperties } from "./WebGLProperties";
 import type { Camera } from "../../cameras/Camera";
 import type { Material } from "../../materials/Material";
 
+export interface WebGLClippingUniform {
+  value: Float32Array | null;
+  needsUpdate: boolean;
+}
+
 export class WebGLClipping {
   private readonly properties: WebGLProperties;
   private globalState: Float32Array | null = null;
@@ -12,8 +17,8 @@ export class WebGLClipping {
   private renderingShadows: boolean = false;
   private readonly plane: Plane = new Plane();
   private readonly viewNormalMatrix: Matrix3 = new Matrix3();
-  private readonly clippingUniform: WebGLClipping["uniform"] = { value: null, needsUpdate: false };
-  uniform: { value: Float32Array | null; needsUpdate: boolean } = this.clippingUniform;
+  private readonly clippingUniform: WebGLClippingUniform = { value: null, needsUpdate: false };
+  uniform: WebGLClippingUniform = this.clippingUniform;
   numPlanes: number = 0;
   numIntersection: number = 0;
 

@@ -2,6 +2,14 @@ import { BufferGeometry } from "../core/BufferGeometry";
 import { Float32BufferAttribute } from "../core/BufferAttribute";
 import { Vector3 } from "../math/Vector3";
 import { Vector2 } from "../math/Vector2";
+
+export interface PolyhedronGeometryParameters {
+  vertices?: number[];
+  indices?: number[];
+  radius: number;
+  detail: number;
+}
+
 /**
  * A polyhedron is a solid in three dimensions with flat faces. This class
  * will take an array of vertices, project them onto a sphere, and then
@@ -9,7 +17,7 @@ import { Vector2 } from "../math/Vector2";
  *
  */
 export class PolyhedronGeometry extends BufferGeometry {
-  parameters: { vertices?: number[]; indices?: number[]; radius: number; detail: number };
+  parameters: PolyhedronGeometryParameters;
 
   /**
    * Constructs a new polyhedron geometry.
@@ -207,7 +215,7 @@ export class PolyhedronGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<PolyhedronGeometry["parameters"]>): PolyhedronGeometry {
+  static fromJSON(data: Partial<PolyhedronGeometryParameters>): PolyhedronGeometry {
     return new PolyhedronGeometry(data.vertices, data.indices, data.radius, data.detail);
   }
 }

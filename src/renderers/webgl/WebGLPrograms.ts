@@ -1,3 +1,4 @@
+import type { Uniforms } from "../../core/Uniform";
 import type { WebGLRenderer } from "../WebGLRenderer";
 import type { Texture } from "../../textures/Texture";
 import type { VideoTexture } from "../../textures/VideoTexture";
@@ -17,7 +18,7 @@ import type { InstancedMesh } from "../../objects/InstancedMesh";
 import type { BatchedMesh } from "../../objects/BatchedMesh";
 import type { SkinnedMesh } from "../../objects/SkinnedMesh";
 import type { Points } from "../../objects/Points";
-import type { WebGLLights } from "./WebGLLights";
+import type { WebGLLightsState } from "./WebGLLights";
 import { getEnvironment } from "./WebGLEnvironmentAccess";
 import { Side, NormalMap, ToneMapping, Blending, Transfer, PixelFormat } from "../../constants";
 import { Layers } from "../../core/Layers";
@@ -191,7 +192,7 @@ export interface WebGLProgramParameters {
   vertexUv1s: boolean;
   vertexUv2s: boolean;
   vertexUv3s: boolean;
-  uniforms?: ShaderMaterial["uniforms"];
+  uniforms?: Uniforms;
 }
 
 function isPackedRGFormat(format: number) {
@@ -243,7 +244,7 @@ export class WebGLPrograms {
   }
   getParameters(
     material: ProgramMaterial,
-    lights: WebGLLights["state"],
+    lights: WebGLLightsState,
     shadows: Light[],
     scene: Scene,
     object: Object3D,
@@ -671,7 +672,7 @@ export class WebGLPrograms {
     const shaderID = this.renderer.shaders[material.type] !== undefined ? material.type : undefined;
     if (shaderID === undefined && (material as ShaderMaterial).isShaderMaterial !== true)
       throw new Error("No explicit shader selected for " + material.type);
-    let uniforms: ShaderMaterial["uniforms"];
+    let uniforms: Uniforms;
     if (shaderID) {
       const shader = this.renderer.shaders[shaderID];
       uniforms = cloneUniforms(shader.uniforms);

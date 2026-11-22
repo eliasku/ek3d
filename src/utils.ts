@@ -92,12 +92,12 @@ const TYPED_ARRAYS: Record<
  *
  * @private
  * @param type - The name of the typed array type (e.g., 'Float32Array', 'Uint16Array').
- * @param buffer - The buffer to create the typed array from.
+ * @param buffer - The source buffer or numeric array-like data.
  * @return A new typed array of the specified type.
  */
 export function getTypedArray(
   type: string,
-  buffer: ArrayBuffer,
+  buffer: ArrayBuffer | ArrayLike<number>,
 ):
   | Int8Array
   | Uint8Array
@@ -116,7 +116,7 @@ export function getTypedArray(
  * @param array - The object to check.
  * @return Whether the given object is a typed array.
  */
-export function isTypedArray(array?: any): boolean {
+export function isTypedArray(array?: unknown): boolean {
   return ArrayBuffer.isView(array) && !(array instanceof DataView);
 }
 /**
@@ -152,12 +152,14 @@ export function createCanvasElement(): HTMLCanvasElement {
  * @private
  */
 const _cache: Record<string, boolean> = {};
+export type ConsoleFunction = (type: "log" | "warn" | "error", message: string, ...params: unknown[]) => void;
+
 /**
  * Custom console function handler for intercepting log, warn, and error calls.
  *
  * @private
  */
-let _setConsoleFunction: ((...args: any[]) => any) | null = null;
+let _setConsoleFunction: ConsoleFunction | null = null;
 /**
  * Sets a custom function to handle console output.
  *
@@ -168,7 +170,7 @@ let _setConsoleFunction: ((...args: any[]) => any) | null = null;
  * @param fn - The function to handle console output. Should accept
  *                        (type, message, ...params) where type is 'log', 'warn', or 'error'.
  */
-export function setConsoleFunction(fn: (...args: any[]) => any) {
+export function setConsoleFunction(fn: ConsoleFunction) {
   _setConsoleFunction = fn;
 }
 /**
@@ -189,7 +191,7 @@ export function getConsoleFunction() {
  * @param params - The message components. The first param is used as
  *                          the method name and prefixed with 'THREE.'.
  */
-export function log(...params: any[]) {
+export function log(...params: unknown[]) {
   const message = "THREE." + params.shift();
   if (_setConsoleFunction) {
     _setConsoleFunction("log", message, ...params);
@@ -207,7 +209,7 @@ export function log(...params: any[]) {
  * @param params - The message components. The first param is used as
  *                          the method name and prefixed with 'THREE.'.
  */
-export function warn(...params: any[]) {
+export function warn(...params: unknown[]) {
   const message = "THREE." + params.shift();
   if (_setConsoleFunction) {
     _setConsoleFunction("warn", message, ...params);
@@ -225,7 +227,7 @@ export function warn(...params: any[]) {
  * @param params - The message components. The first param is used as
  *                          the method name and prefixed with 'THREE.'.
  */
-export function error(...params: any[]) {
+export function error(...params: unknown[]) {
   const message = "THREE." + params.shift();
   if (_setConsoleFunction) {
     _setConsoleFunction("error", message, ...params);
@@ -242,7 +244,7 @@ export function error(...params: any[]) {
  *
  * @param params - The warning message components.
  */
-export function warnOnce(...params: any[]) {
+export function warnOnce(...params: unknown[]) {
   const message = params.join(" ");
   if (message in _cache) return;
   _cache[message] = true;
@@ -281,7 +283,7 @@ export function yieldToMain() {
  * @return A promise that resolves when the sync completes or rejects if it fails.
  */
 export function probeAsync(gl: WebGL2RenderingContext, sync: WebGLSync, interval: number) {
-  return new Promise<void>(function (resolve: () => void, reject: (reason?: any) => void) {
+  return new Promise<void>(function (resolve, reject) {
     function probe() {
       switch (gl.clientWaitSync(sync, GL.SYNC_FLUSH_COMMANDS_BIT, 0)) {
         case GL.WAIT_FAILED:
@@ -350,7 +352,7 @@ export function toReversedProjectionMatrix(projectionMatrix: Matrix4) {
  *
  * @private
  */
-export const ReversedDepthFuncs: any = {
+export const ReversedDepthFuncs: Record<DepthFunc, DepthFunc> = {
   [DepthFunc.Never]: DepthFunc.Never,
   [DepthFunc.Less]: DepthFunc.Greater,
   [DepthFunc.Equal]: DepthFunc.Equal,

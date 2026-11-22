@@ -1,5 +1,5 @@
 import type { GLBufferAttribute } from "./GLBufferAttribute";
-import type { InterleavedBufferAttribute } from "./InterleavedBufferAttribute";
+import type { InterleavedBufferAttribute, InterleavedBufferAttributeJSON } from "./InterleavedBufferAttribute";
 import type { InterleavedBufferCloneData, InterleavedBufferSerializationData } from "./InterleavedBuffer";
 import type { Quaternion } from "../math/Quaternion";
 import { Vector3 } from "../math/Vector3";
@@ -12,6 +12,7 @@ import {
   Uint16BufferAttribute,
   Uint32BufferAttribute,
 } from "./BufferAttribute";
+import type { BufferAttributeJSON } from "./BufferAttribute";
 import { Sphere } from "../math/Sphere";
 import { Object3D } from "./Object3D";
 import { Matrix4 } from "../math/Matrix4";
@@ -19,40 +20,32 @@ import { Matrix3 } from "../math/Matrix3";
 import { generateUUID } from "../math/MathUtils";
 import { arrayNeedsUint32, warn, error } from "../utils";
 
+export interface GeometryGroup {
+  start: number;
+  count: number;
+  materialIndex: number;
+}
+
 type Attribute = BufferAttribute | InterleavedBufferAttribute;
-type AttributeJSON =
-  | {
-      itemSize: number;
-      type: string;
-      array: number[];
-      normalized: boolean;
-      name?: string;
-      usage?: BufferAttribute["usage"];
-      gpuType?: BufferAttribute["gpuType"];
-      meshPerAttribute?: number;
-      isInstancedBufferAttribute?: boolean;
-    }
-  | {
-      isInterleavedBufferAttribute: boolean;
-      itemSize: number;
-      data: string;
-      offset: number;
-      normalized: boolean;
-    };
-interface GeometryData extends InterleavedBufferSerializationData {
+type AttributeJSON = BufferAttributeJSON | InterleavedBufferAttributeJSON;
+export interface GeometryData extends InterleavedBufferSerializationData {
   attributes: Record<string, AttributeJSON>;
   index?: { type: string; array: number[] };
   morphAttributes?: Record<string, AttributeJSON[]>;
   morphTargetsRelative?: boolean;
-  groups?: BufferGeometry["groups"];
+  groups?: GeometryGroup[];
+  drawcalls?: { start: number; count: number; materialIndex?: number; index?: number }[];
+  offsets?: GeometryData["drawcalls"];
   boundingSphere?: { center: number[]; radius: number };
 }
-interface GeometryJSON {
-  metadata: { version: number; type: string; generator: string };
+export interface GeometryJSON {
+  metadata?: { version: number; type: string; generator: string };
   uuid?: string;
   type?: string;
   name?: string;
   userData?: BufferGeometry["userData"];
+  isInstancedBufferGeometry?: boolean;
+  instanceCount?: number;
   data?: GeometryData;
   [parameter: string]: unknown;
 }
@@ -154,7 +147,7 @@ export class BufferGeometry extends EventDispatcher {
    * indices, and must not leave vertices or indices unused.
    *
    */
-  groups: { start: number; count: number; materialIndex: number }[] = [];
+  groups: GeometryGroup[] = [];
   /**
    * Bounding box for the geometry which can be calculated with `computeBoundingBox()`.
    *
@@ -913,7 +906,7 @@ export class BufferGeometry extends EventDispatcher {
     }
     const groups = this.groups;
     if (groups.length > 0) {
-      data.data.groups = JSON.parse(JSON.stringify(groups)) as BufferGeometry["groups"];
+      data.data.groups = JSON.parse(JSON.stringify(groups)) as GeometryGroup[];
     }
     const boundingSphere = this.boundingSphere;
     if (boundingSphere !== null) {

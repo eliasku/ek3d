@@ -72,41 +72,43 @@ export function sortedArray<B extends AnimationBuffer>(values: B, stride: number
 }
 /**
  * Used for parsing AOS keyframe formats.
+ * Values may be number, string or boolean scalars, arrays, or objects with `toArray()`.
  *
  * @param jsonKeys - A list of JSON keyframes.
  * @param times - This array will be filled with keyframe times by this function.
  * @param values - This array will be filled with keyframe values by this function.
  * @param valuePropertyName - The name of the property to use.
  */
-export function flattenJSON(
-  jsonKeys: Record<string, unknown>[],
+export function flattenJSON<T extends AnimationBuffer[number], K extends string>(
+  jsonKeys: ({ time: number } & Partial<Record<NoInfer<K>, T | T[] | { toArray(array: T[], offset: number): void }>>)[],
   times: number[],
-  values: number[],
-  valuePropertyName: string,
-) {
+  values: T[],
+  valuePropertyName: K,
+): void {
   let i = 1,
     key = jsonKeys[0];
-  while (key !== undefined && (key as any)[valuePropertyName] === undefined) {
+  while (key !== undefined && key[valuePropertyName] === undefined) {
     key = jsonKeys[i++];
   }
   if (key === undefined) return; // no data
-  let value = (key as any)[valuePropertyName];
+  const value = key[valuePropertyName];
   if (value === undefined) return; // no data
+  // The first defined value determines the representation of every key.
   if (Array.isArray(value)) {
     do {
-      value = (key as any)[valuePropertyName];
+      const value = key[valuePropertyName] as T[] | undefined;
       if (value !== undefined) {
-        times.push((key as any).time);
+        times.push(key.time);
         values.push(...value); // push all elements
       }
       key = jsonKeys[i++];
     } while (key !== undefined);
-  } else if (value.toArray !== undefined) {
+  } else if (typeof value === "object" && "toArray" in value) {
     // ...assume THREE.Math-ish
     do {
-      value = (key as any)[valuePropertyName];
+      const value = key[valuePropertyName] as { toArray(array: T[], offset: number): void } | undefined;
       if (value !== undefined) {
-        times.push((key as any).time);
+        times.push(key.time);
         value.toArray(values, values.length);
       }
       key = jsonKeys[i++];
@@ -114,9 +116,9 @@ export function flattenJSON(
   } else {
     // otherwise push as-is
     do {
-      value = (key as any)[valuePropertyName];
+      const value = key[valuePropertyName] as T | undefined;
       if (value !== undefined) {
-        times.push((key as any).time);
+        times.push(key.time);
         values.push(value);
       }
       key = jsonKeys[i++];

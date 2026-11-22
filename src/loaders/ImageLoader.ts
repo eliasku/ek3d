@@ -97,12 +97,12 @@ export class ImageLoader extends Loader<HTMLImageElement, string> {
     image.addEventListener("load", onImageLoad, false);
     image.addEventListener("error", onImageError, false);
     if (url.slice(0, 5) !== "data:") {
-      if (this.crossOrigin !== undefined) (image as any).crossOrigin = this.crossOrigin;
+      if (this.crossOrigin !== undefined) image.crossOrigin = this.crossOrigin;
     }
     this.manager.cache.add(`image:${url}`, image);
     this.manager.itemStart(url);
-    (image as any).fetchPriority = this.priority;
-    (image as any).src = url;
+    image.fetchPriority = this.priority;
+    image.src = url;
     return image;
   }
 }

@@ -1,5 +1,5 @@
 import type { Camera } from "../../cameras/Camera";
-import type { BufferGeometry } from "../../core/BufferGeometry";
+import type { BufferGeometry, GeometryGroup } from "../../core/BufferGeometry";
 import type { Object3D } from "../../core/Object3D";
 import type { Material, MaterialProperties } from "../../materials/Material";
 import type { InstancedMesh } from "../../objects/InstancedMesh";
@@ -14,7 +14,7 @@ export interface WebGLRenderItem {
   groupOrder: number;
   renderOrder: number;
   z: number;
-  group: BufferGeometry["groups"][number] | null;
+  group: GeometryGroup | null;
 }
 
 interface PooledRenderItem extends Omit<WebGLRenderItem, "id" | "object" | "geometry" | "material"> {
@@ -55,9 +55,9 @@ function reversePainterSortStable(a: WebGLRenderItem, b: WebGLRenderItem) {
 export class WebGLRenderList {
   private readonly renderItems: PooledRenderItem[] = [];
   private renderItemsIndex: number = 0;
-  private readonly opaqueItems: WebGLRenderList["opaque"] = [];
-  private readonly transmissiveItems: WebGLRenderList["transmissive"] = [];
-  private readonly transparentItems: WebGLRenderList["transparent"] = [];
+  private readonly opaqueItems: WebGLRenderItem[] = [];
+  private readonly transmissiveItems: WebGLRenderItem[] = [];
+  private readonly transparentItems: WebGLRenderItem[] = [];
   opaque: WebGLRenderItem[] = this.opaqueItems;
   transmissive: WebGLRenderItem[] = this.transmissiveItems;
   transparent: WebGLRenderItem[] = this.transparentItems;
@@ -90,7 +90,7 @@ export class WebGLRenderList {
     material: Material,
     groupOrder: number,
     z: number,
-    group: BufferGeometry["groups"][number] | null,
+    group: GeometryGroup | null,
   ) {
     let renderItem = this.renderItems[this.renderItemsIndex];
     if (renderItem === undefined) {
@@ -127,7 +127,7 @@ export class WebGLRenderList {
     material: Material & MaterialProperties,
     groupOrder: number,
     z: number,
-    group: BufferGeometry["groups"][number] | null,
+    group: GeometryGroup | null,
     camera: Camera,
   ) {
     // with a reversed depth buffer the projected z is inverted
@@ -148,7 +148,7 @@ export class WebGLRenderList {
     material: Material & MaterialProperties,
     groupOrder: number,
     z: number,
-    group: BufferGeometry["groups"][number] | null,
+    group: GeometryGroup | null,
   ) {
     const renderItem = this.getNextRenderItem(object, geometry, material, groupOrder, z, group);
     if (material.transmission! > 0.0) {

@@ -1,13 +1,14 @@
 import { Vector2 } from "../../../../math/Vector2";
 import { Vector3 } from "../../../../math/Vector3";
 import { Vector4 } from "../../../../math/Vector4";
+import type { Ray } from "../../../../math/Ray";
 import type { BufferGeometry } from "../../../../core/BufferGeometry";
 import type { BufferAttribute } from "../../../../core/BufferAttribute";
 import type { InterleavedBufferAttribute } from "../../../../core/InterleavedBufferAttribute";
 import { hashNumber, hashVertex2, hashVertex3, hashVertex4 } from "./utils/hashUtils";
 import { getTriCount } from "./utils/geometryUtils";
 import { computeDisjointEdges } from "./utils/computeDisjointEdges";
-import type { DisjointEdgesResult } from "./utils/computeDisjointEdges";
+import type { DisjointEdgeFragmentGroup } from "./utils/computeDisjointEdges";
 
 const vec2 = new Vector2();
 const vec3 = new Vector3();
@@ -16,8 +17,8 @@ const hashes = ["", "", ""];
 
 export class HalfEdgeMap {
   data: Int32Array | null = null;
-  disjointConnections: DisjointEdgesResult["disjointConnectivityMap"] | null = null;
-  unmatchedDisjointEdges: DisjointEdgesResult["fragmentMap"] | null = null;
+  disjointConnections: Map<number, number[]> | null = null;
+  unmatchedDisjointEdges: Map<Ray, DisjointEdgeFragmentGroup> | null = null;
   unmatchedEdges: number = -1;
   matchedEdges: number = -1;
   useDrawRange: boolean = true;

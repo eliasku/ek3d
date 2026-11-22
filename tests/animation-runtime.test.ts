@@ -369,6 +369,49 @@ test("property binding parsing, child resolution, unbinding and failed-binding r
   }
 });
 
+test("property bindings preserve custom targets, named keys and array conversion hooks", () => {
+  for (const Binding of [PropertyBinding, UpstreamBinding as unknown as typeof PropertyBinding]) {
+    const custom = {
+      value: 2,
+      toArray(buffer: Float64Array, offset: number) {
+        buffer[offset] = this.value;
+      },
+      fromArray(buffer: Float64Array, offset: number) {
+        this.value = buffer[offset];
+      },
+    };
+    const channel = { label: "before", enabled: false, levels: { "01": 3, other: 4 } };
+    const root = Object.assign(new Object3D(), { channels: { custom: channel }, custom });
+    const label = new Binding(root, ".channels[custom].label");
+    label.setValue(["after"], 0);
+    const labels = [""];
+    label.getValue(labels, 0);
+    assert.deepEqual(labels, ["after"]);
+    assert.equal(channel.label, "after");
+    new Binding(root, ".channels[custom].enabled").setValue([true], 0);
+    assert.equal(channel.enabled, true);
+
+    const namedElement = new Binding(root, ".channels[custom].levels[01]");
+    namedElement.setValue([9], 0);
+    const values = [0];
+    namedElement.getValue(values, 0);
+    assert.deepEqual(values, [9]);
+    assert.deepEqual(channel.levels, { "01": 9, other: 4 });
+
+    const converted = new Binding(root, ".custom");
+    converted.setValue(new Float64Array([-1, 7, -1]), 1);
+    const result = new Float64Array([-1, -1, -1]);
+    converted.getValue(result, 1);
+    assert.deepEqual(Array.from(result), [-1, 7, -1]);
+    assert.equal(root.custom, custom);
+
+    const group = new AnimationObjectGroup(root);
+    assert.equal(Binding.findNode(group, group.uuid), group);
+    assert.equal(Binding.findNode(group, -1), group);
+    assert.equal(Binding.findNode(group, "missing"), null);
+  }
+});
+
 test("direct property mixer accumulates weights and restores saved state without aliasing input", () => {
   for (const Mixer of [PropertyMixer, UpstreamPropertyMixer as unknown as typeof PropertyMixer]) {
     const root = new Object3D();

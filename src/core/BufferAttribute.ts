@@ -7,6 +7,19 @@ import { BufferUsage, TextureType } from "../constants";
 import { fromHalfFloat, toHalfFloat } from "../extras/DataUtils";
 import { EventDispatcher } from "./EventDispatcher";
 
+export interface BufferAttributeJSON {
+  itemSize: number;
+  type: string;
+  array: number[];
+  normalized: boolean;
+  name?: string;
+  usage?: BufferUsage;
+  gpuType?: TextureType;
+  meshPerAttribute?: number;
+  isInstancedBufferAttribute?: boolean;
+  isInterleavedBufferAttribute?: false;
+}
+
 type TypedArrayConstructor<T> = new (array: number | ArrayLike<number>) => T;
 
 const _vector = /*@__PURE__*/ new Vector3();
@@ -521,18 +534,8 @@ export class BufferAttribute extends EventDispatcher {
    *
    * @return A JSON object representing the serialized buffer attribute.
    */
-  toJSON() {
-    const data: {
-      itemSize: number;
-      type: string;
-      array: number[];
-      normalized: boolean;
-      name?: string;
-      usage?: BufferUsage;
-      gpuType?: TextureType;
-      meshPerAttribute?: number;
-      isInstancedBufferAttribute?: boolean;
-    } = {
+  toJSON(): BufferAttributeJSON {
+    const data: BufferAttributeJSON = {
       itemSize: this.itemSize,
       type: this.array.constructor.name,
       array: Array.from(this.array),

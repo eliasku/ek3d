@@ -7,7 +7,15 @@ import { Float32BufferAttribute } from "../core/BufferAttribute";
 import { Vector2 } from "../math/Vector2";
 import { Vector3 } from "../math/Vector3";
 
-export type TubeGeometryJSON = Omit<Partial<TubeGeometry["parameters"]>, "path"> & { path: CurveJSON };
+export interface TubeGeometryParameters {
+  path: Curve<Vector3 | null>;
+  tubularSegments: number;
+  radius: number;
+  radialSegments: number;
+  closed: boolean;
+}
+
+export type TubeGeometryJSON = Omit<Partial<TubeGeometryParameters>, "path"> & { path: CurveJSON };
 /**
  * Creates a tube that extrudes along a 3D curve.
  *
@@ -44,13 +52,7 @@ export type TubeGeometryJSON = Omit<Partial<TubeGeometry["parameters"]>, "path">
  * @demo scenes/geometry-browser.html#TubeGeometry
  */
 export class TubeGeometry extends BufferGeometry {
-  parameters: {
-    path: Curve<Vector3 | null>;
-    tubularSegments: number;
-    radius: number;
-    radialSegments: number;
-    closed: boolean;
-  };
+  parameters: TubeGeometryParameters;
   tangents: Vector3[];
   normals: Vector3[];
   binormals: Vector3[];

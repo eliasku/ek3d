@@ -623,7 +623,7 @@ export class Object3D<TChild extends { clone(): TChild } & Object3D<any> = Objec
   add(object?: TChild): Object3D {
     if (arguments.length > 1) {
       for (let i = 0; i < arguments.length; i++) {
-        this.add((arguments as any)[i]);
+        this.add(arguments[i]);
       }
       return this;
     }
@@ -657,7 +657,7 @@ export class Object3D<TChild extends { clone(): TChild } & Object3D<any> = Objec
   remove(object?: Object3D): Object3D {
     if (arguments.length > 1) {
       for (let i = 0; i < arguments.length; i++) {
-        this.remove((arguments as any)[i]);
+        this.remove(arguments[i]);
       }
       return this;
     }

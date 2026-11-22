@@ -1,5 +1,6 @@
 import { Texture } from "./Texture";
 import { Wrapping, TextureFilter } from "../constants";
+import type { DataTexture3DImage } from "./DataTexture";
 /**
  * Creates a three-dimensional texture from raw data, with parameters to
  * divide it into width, height, and depth.
@@ -118,28 +119,11 @@ export class Data3DTexture extends Texture {
     return this;
   }
 
-  get image(): {
-    data:
-      | (
-          | Int8Array
-          | Uint8Array
-          | Uint8ClampedArray
-          | Int16Array
-          | Uint16Array
-          | Int32Array
-          | Uint32Array
-          | Float32Array
-          | Float64Array
-        )
-      | null;
-    width: number;
-    height: number;
-    depth: number;
-  } {
+  get image(): DataTexture3DImage {
     return this.source.data;
   }
 
-  set image(value: Data3DTexture["image"]) {
+  set image(value: DataTexture3DImage) {
     this.source.data = value;
   }
 }

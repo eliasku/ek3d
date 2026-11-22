@@ -6,8 +6,17 @@ import type { BufferAttribute } from "../../../../core/BufferAttribute";
 import type { InterleavedBufferAttribute } from "../../../../core/InterleavedBufferAttribute";
 
 type Attribute = BufferAttribute | InterleavedBufferAttribute;
+
+export interface HitTriangleFace {
+  a: number;
+  b: number;
+  c: number;
+  materialIndex: number;
+  normal: Vector3;
+}
+
 export interface HitTriangleInfo {
-  face: { a: number; b: number; c: number; materialIndex: number; normal: Vector3 };
+  face: HitTriangleFace;
   uv: Vector2 | null;
   barycoord: Vector3;
 }
@@ -58,7 +67,7 @@ export function getTriangleHitPointInfo(
   point: Vector3,
   geometry: BufferGeometry,
   triangleIndex: number,
-  target?: { face?: Partial<HitTriangleInfo["face"]>; uv?: Vector2 | null; barycoord?: Vector3 },
+  target?: { face?: Partial<HitTriangleFace>; uv?: Vector2 | null; barycoord?: Vector3 },
 ): HitTriangleInfo {
   const indices = geometry.getIndex()!.array;
   const positions = geometry.getAttribute("position") as Attribute;

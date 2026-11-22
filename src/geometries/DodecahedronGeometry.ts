@@ -1,4 +1,10 @@
 import { PolyhedronGeometry } from "./PolyhedronGeometry";
+
+export interface DodecahedronGeometryParameters {
+  radius: number;
+  detail: number;
+}
+
 /**
  * A geometry class for representing a dodecahedron.
  *
@@ -19,7 +25,7 @@ import { PolyhedronGeometry } from "./PolyhedronGeometry";
  * @demo scenes/geometry-browser.html#DodecahedronGeometry
  */
 export class DodecahedronGeometry extends PolyhedronGeometry {
-  parameters: { radius: number; detail: number };
+  parameters: DodecahedronGeometryParameters;
 
   /**
    * Constructs a new dodecahedron geometry.
@@ -125,7 +131,7 @@ export class DodecahedronGeometry extends PolyhedronGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<DodecahedronGeometry["parameters"]>): DodecahedronGeometry {
+  static fromJSON(data: Partial<DodecahedronGeometryParameters>): DodecahedronGeometry {
     return new DodecahedronGeometry(data.radius, data.detail);
   }
 }

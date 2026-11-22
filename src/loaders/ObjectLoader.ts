@@ -36,7 +36,7 @@ export interface ObjectLoaderFactories {
   geometries?: Readonly<Record<string, { fromJSON(data: unknown, shapes: Record<string, Shape>): BufferGeometry }>>;
   createCurve?: CurveFactory<Vector2>;
 }
-function missingCurve(json?: any) {
+function missingCurve(json?: any): never {
   throw new Error('ObjectLoader: Unknown curve type "' + json.type + '"; provide createCurve.');
 }
 /**
@@ -79,7 +79,7 @@ export class ObjectLoader extends Loader<Object3D> {
     this.factories = factories;
   }
   createObject(type?: any, ...args: any[]) {
-    const constructors = (this.factories as any).objects;
+    const constructors = this.factories.objects;
     if (!constructors || !Object.hasOwn(constructors, type))
       throw new Error('ObjectLoader: Unknown object type "' + type + '".');
     return new (constructors[type] as unknown as new (...args: unknown[]) => Object3D)(...args);
@@ -189,9 +189,9 @@ export class ObjectLoader extends Loader<Object3D> {
       let hasImages = false;
       for (const uuid in images) {
         if (
-          (images as any)[uuid].data instanceof HTMLImageElement ||
-          (Array.isArray((images as any)[uuid].data) &&
-            (images as any)[uuid].data.some((image?: any) => image instanceof HTMLImageElement))
+          images[uuid].data instanceof HTMLImageElement ||
+          (Array.isArray(images[uuid].data) &&
+            images[uuid].data.some((image?: any) => image instanceof HTMLImageElement))
         ) {
           hasImages = true;
           break;
@@ -225,8 +225,8 @@ export class ObjectLoader extends Loader<Object3D> {
     const shapes: any = {};
     if (json !== undefined) {
       for (let i = 0, l = json.length; i < l; i++) {
-        const shape = new Shape().fromJSON(json[i], (this.factories as any).createCurve || missingCurve);
-        (shapes as any)[shape.uuid] = shape;
+        const shape = new Shape().fromJSON(json[i], this.factories.createCurve || missingCurve);
+        shapes[shape.uuid] = shape;
       }
     }
     return shapes;
@@ -260,7 +260,7 @@ export class ObjectLoader extends Loader<Object3D> {
             geometry = bufferGeometryLoader.parse(data);
             break;
           default: {
-            const factory = (this.factories as any).geometries;
+            const factory = this.factories.geometries;
             if (!factory || !Object.hasOwn(factory, data.type))
               throw new Error('ObjectLoader: Unknown geometry type "' + data.type + '".');
             geometry = factory[data.type].fromJSON(data, shapes);
@@ -269,7 +269,7 @@ export class ObjectLoader extends Loader<Object3D> {
         geometry.uuid = data.uuid;
         if (data.name !== undefined) geometry.name = data.name;
         if (data.userData !== undefined) geometry.userData = data.userData;
-        (geometries as any)[data.uuid] = geometry;
+        geometries[data.uuid] = geometry;
       }
     }
     return geometries;
@@ -278,14 +278,14 @@ export class ObjectLoader extends Loader<Object3D> {
     const cache: any = {}; // MultiMaterial
     const materials: any = {};
     if (json !== undefined) {
-      const loader = new MaterialLoader(this.manager, (this.factories as any).materials);
+      const loader = new MaterialLoader(this.manager, this.factories.materials);
       loader.setTextures(textures);
       for (let i = 0, l = json.length; i < l; i++) {
         const data = json[i];
-        if ((cache as any)[data.uuid] === undefined) {
-          (cache as any)[data.uuid] = loader.parse(data);
+        if (cache[data.uuid] === undefined) {
+          cache[data.uuid] = loader.parse(data);
         }
-        (materials as any)[data.uuid] = (cache as any)[data.uuid];
+        materials[data.uuid] = cache[data.uuid];
       }
     }
     return materials;
@@ -296,7 +296,7 @@ export class ObjectLoader extends Loader<Object3D> {
       for (let i = 0; i < json.length; i++) {
         const data = json[i];
         const clip = AnimationClip.parse(data);
-        (animations as any)[clip.uuid] = clip;
+        animations[clip.uuid] = clip;
       }
     }
     return animations;
@@ -367,15 +367,15 @@ export class ObjectLoader extends Loader<Object3D> {
               }
             }
           }
-          (images as any)[image.uuid] = new TextureSource(imageArray);
+          images[image.uuid] = new TextureSource(imageArray);
         } else {
           // load single image
           const deserializedImage = deserializeImage(image.url);
-          (images as any)[image.uuid] = new TextureSource(deserializedImage);
+          images[image.uuid] = new TextureSource(deserializedImage);
         }
       }
     }
-    for (const uuid in images) (images as any)[uuid].uuid = uuid;
+    for (const uuid in images) images[uuid].uuid = uuid;
     return images;
   }
   async parseImagesAsync(json?: any) {
@@ -423,15 +423,15 @@ export class ObjectLoader extends Loader<Object3D> {
               }
             }
           }
-          (images as any)[image.uuid] = new TextureSource(imageArray);
+          images[image.uuid] = new TextureSource(imageArray);
         } else {
           // load single image
           const deserializedImage = await deserializeImage(image.url);
-          (images as any)[image.uuid] = new TextureSource(deserializedImage);
+          images[image.uuid] = new TextureSource(deserializedImage);
         }
       }
     }
-    for (const uuid in images) (images as any)[uuid].uuid = uuid;
+    for (const uuid in images) images[uuid].uuid = uuid;
     return images;
   }
   parseTextures(json: any, images?: any) {
@@ -489,10 +489,10 @@ export class ObjectLoader extends Loader<Object3D> {
         if (data.mipmapsAutoUpdate !== undefined) texture.mipmapsAutoUpdate = data.mipmapsAutoUpdate;
         if (data.premultiplyAlpha !== undefined) texture.premultiplyAlpha = data.premultiplyAlpha;
         if (data.unpackAlignment !== undefined) texture.unpackAlignment = data.unpackAlignment;
-        if (data.compareFunction !== undefined) (texture as any).compareFunction = data.compareFunction;
+        if (data.compareFunction !== undefined) texture.compareFunction = data.compareFunction;
         if (data.normalized !== undefined) texture.normalized = data.normalized;
         if (data.userData !== undefined) texture.userData = data.userData;
-        (textures as any)[data.uuid] = texture;
+        textures[data.uuid] = texture;
       }
     }
     return textures;
@@ -500,10 +500,10 @@ export class ObjectLoader extends Loader<Object3D> {
   parseObject(data?: any, geometries: any = {}, materials: any = {}, textures: any = {}, animations: any = {}) {
     let object: any;
     function getGeometry(name?: any) {
-      if ((geometries as any)[name] === undefined) {
+      if (geometries[name] === undefined) {
         warn("ObjectLoader: Undefined geometry", name);
       }
-      return (geometries as any)[name];
+      return geometries[name];
     }
     function getMaterial(name?: any) {
       if (name === undefined) return undefined;
@@ -511,23 +511,23 @@ export class ObjectLoader extends Loader<Object3D> {
         const array: any[] = [];
         for (let i = 0, l = name.length; i < l; i++) {
           const uuid = name[i];
-          if ((materials as any)[uuid] === undefined) {
+          if (materials[uuid] === undefined) {
             warn("ObjectLoader: Undefined material", uuid);
           }
-          array.push((materials as any)[uuid]);
+          array.push(materials[uuid]);
         }
         return array;
       }
-      if ((materials as any)[name] === undefined) {
+      if (materials[name] === undefined) {
         warn("ObjectLoader: Undefined material", name);
       }
-      return (materials as any)[name];
+      return materials[name];
     }
     function getTexture(uuid?: any) {
-      if ((textures as any)[uuid] === undefined) {
+      if (textures[uuid] === undefined) {
         warn("ObjectLoader: Undefined texture", uuid);
       }
-      return (textures as any)[uuid];
+      return textures[uuid];
     }
     let geometry: any, material: any;
     switch (data.type) {
@@ -771,7 +771,7 @@ export class ObjectLoader extends Loader<Object3D> {
       const objectAnimations = data.animations;
       for (let i = 0; i < objectAnimations.length; i++) {
         const uuid = objectAnimations[i];
-        object.animations.push((animations as any)[uuid]);
+        object.animations.push(animations[uuid]);
       }
     }
     if (data.type === "LOD") {

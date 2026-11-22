@@ -2,6 +2,16 @@ import { BufferGeometry } from "../core/BufferGeometry";
 import { Float32BufferAttribute } from "../core/BufferAttribute";
 import { Vector2 } from "../math/Vector2";
 import { Vector3 } from "../math/Vector3";
+
+export interface RingGeometryParameters {
+  innerRadius: number;
+  outerRadius: number;
+  thetaSegments: number;
+  phiSegments: number;
+  thetaStart: number;
+  thetaLength: number;
+}
+
 /**
  * A class for generating a two-dimensional ring geometry.
  *
@@ -23,14 +33,7 @@ import { Vector3 } from "../math/Vector3";
  * @demo scenes/geometry-browser.html#RingGeometry
  */
 export class RingGeometry extends BufferGeometry {
-  parameters: {
-    innerRadius: number;
-    outerRadius: number;
-    thetaSegments: number;
-    phiSegments: number;
-    thetaStart: number;
-    thetaLength: number;
-  };
+  parameters: RingGeometryParameters;
 
   /**
    * Constructs a new ring geometry.
@@ -132,7 +135,7 @@ export class RingGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<RingGeometry["parameters"]>): RingGeometry {
+  static fromJSON(data: Partial<RingGeometryParameters>): RingGeometry {
     return new RingGeometry(
       data.innerRadius,
       data.outerRadius,

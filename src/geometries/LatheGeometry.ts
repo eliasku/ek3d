@@ -3,6 +3,14 @@ import { BufferGeometry } from "../core/BufferGeometry";
 import { Vector3 } from "../math/Vector3";
 import { Vector2 } from "../math/Vector2";
 import { clamp } from "../math/MathUtils";
+
+export interface LatheGeometryParameters {
+  points: { x: number; y: number }[];
+  segments: number;
+  phiStart: number;
+  phiLength: number;
+}
+
 /**
  * Creates meshes with axial symmetry like vases. The lathe rotates around the Y axis.
  *
@@ -28,7 +36,7 @@ import { clamp } from "../math/MathUtils";
  * @demo scenes/geometry-browser.html#LatheGeometry
  */
 export class LatheGeometry extends BufferGeometry {
-  parameters: { points: { x: number; y: number }[]; segments: number; phiStart: number; phiLength: number };
+  parameters: LatheGeometryParameters;
 
   /**
    * Constructs a new lathe geometry.
@@ -168,7 +176,7 @@ export class LatheGeometry extends BufferGeometry {
    * @param data - A JSON object representing the serialized geometry.
    * @return A new instance.
    */
-  static fromJSON(data: Partial<LatheGeometry["parameters"]>): LatheGeometry {
+  static fromJSON(data: Partial<LatheGeometryParameters>): LatheGeometry {
     return new LatheGeometry(data.points, data.segments, data.phiStart, data.phiLength);
   }
 }

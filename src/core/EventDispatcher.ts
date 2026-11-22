@@ -34,11 +34,11 @@ export class EventDispatcher {
   addEventListener(type: string, listener: (...args: any[]) => any) {
     if (this._listeners === undefined) this._listeners = {};
     const listeners = this._listeners;
-    if ((listeners as any)[type] === undefined) {
-      (listeners as any)[type] = [];
+    if (listeners[type] === undefined) {
+      listeners[type] = [];
     }
-    if ((listeners as any)[type].indexOf(listener) === -1) {
-      (listeners as any)[type].push(listener);
+    if (listeners[type].indexOf(listener) === -1) {
+      listeners[type].push(listener);
     }
   }
   /**
@@ -51,7 +51,7 @@ export class EventDispatcher {
   hasEventListener(type: string, listener: (...args: any[]) => any): boolean {
     const listeners = this._listeners;
     if (listeners === undefined) return false;
-    return (listeners as any)[type] !== undefined && (listeners as any)[type].indexOf(listener) !== -1;
+    return listeners[type] !== undefined && listeners[type].indexOf(listener) !== -1;
   }
   /**
    * Removes the given event listener from the given event type.
@@ -62,7 +62,7 @@ export class EventDispatcher {
   removeEventListener(type: string, listener: (...args: any[]) => any) {
     const listeners = this._listeners;
     if (listeners === undefined) return;
-    const listenerArray = (listeners as any)[type];
+    const listenerArray = listeners[type];
     if (listenerArray !== undefined) {
       const index = listenerArray.indexOf(listener);
       if (index !== -1) {
@@ -78,7 +78,7 @@ export class EventDispatcher {
   dispatchEvent(event?: any) {
     const listeners = this._listeners;
     if (listeners === undefined) return;
-    const listenerArray = (listeners as any)[event.type];
+    const listenerArray = listeners[event.type];
     if (listenerArray !== undefined) {
       event.target = this;
       // Make a copy, in case listeners are removed while iterating.

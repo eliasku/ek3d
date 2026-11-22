@@ -1,4 +1,5 @@
 import { BoxGeometry } from "../../geometries/BoxGeometry";
+import type { BoxGeometryParameters } from "../../geometries/BoxGeometry";
 import { BufferAttribute } from "../../core/BufferAttribute";
 import { Vector3 } from "../../math/Vector3";
 
@@ -91,7 +92,7 @@ export class RoundedBoxGeometry extends BoxGeometry {
       depth: depth,
       segments: segments,
       radius: radius,
-    } as unknown as BoxGeometry["parameters"];
+    } as unknown as BoxGeometryParameters;
 
     // if totalSegments is 1, no rounding is needed - return regular box
     if (totalSegments === 1) return;
@@ -190,7 +191,7 @@ export class RoundedBoxGeometry extends BoxGeometry {
    * @returns A new instance.
    */
   static override fromJSON(
-    data: Partial<BoxGeometry["parameters"]> & { segments?: number; radius?: number },
+    data: Partial<BoxGeometryParameters> & { segments?: number; radius?: number },
   ): RoundedBoxGeometry {
     return new RoundedBoxGeometry(data.width, data.height, data.depth, data.segments, data.radius);
   }

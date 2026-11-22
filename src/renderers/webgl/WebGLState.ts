@@ -101,7 +101,7 @@ class DepthBuffer {
     }
   }
   setFunc(depthFunc: DepthFunc): void {
-    if (this.currentReversed) depthFunc = (ReversedDepthFuncs as Record<DepthFunc, DepthFunc>)[depthFunc];
+    if (this.currentReversed) depthFunc = ReversedDepthFuncs[depthFunc];
     if (this.currentDepthFunc !== depthFunc) {
       switch (depthFunc) {
         case DepthFunc.Never:
@@ -439,19 +439,26 @@ export class WebGLState {
     }
   }
   bindFramebuffer(target: number, framebuffer: WebGLFramebuffer | null): boolean {
-    if (this.currentBoundFramebuffers[target] !== framebuffer) {
+    if (
+      this.currentBoundFramebuffers[target] !== framebuffer ||
+      (target === GL.FRAMEBUFFER && this.currentBoundFramebuffers[GL.READ_FRAMEBUFFER] !== framebuffer)
+    ) {
       this.gl.bindFramebuffer(target, framebuffer);
       this.currentBoundFramebuffers[target] = framebuffer;
-      // GL.DRAW_FRAMEBUFFER is equivalent to GL.FRAMEBUFFER
+      // FRAMEBUFFER binds both targets; its binding query aliases DRAW_FRAMEBUFFER.
       if (target === GL.DRAW_FRAMEBUFFER) {
         this.currentBoundFramebuffers[GL.FRAMEBUFFER] = framebuffer;
       }
       if (target === GL.FRAMEBUFFER) {
         this.currentBoundFramebuffers[GL.DRAW_FRAMEBUFFER] = framebuffer;
+        this.currentBoundFramebuffers[GL.READ_FRAMEBUFFER] = framebuffer;
       }
       return true;
     }
     return false;
+  }
+  getBoundFramebuffer(target: number): WebGLFramebuffer | null {
+    return this.currentBoundFramebuffers[target] ?? null;
   }
   drawBuffers(renderTarget: RenderTarget | null, framebuffer: WebGLFramebuffer | null): void {
     let drawBuffers: number[] | undefined = this.defaultDrawbuffers;

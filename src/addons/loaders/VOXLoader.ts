@@ -44,9 +44,14 @@ export interface VOXGroupNode extends VOXNodeBase {
   childIds: number[];
 }
 
+export interface VOXShapeModel {
+  modelId: number;
+  attributes: Record<string, string>;
+}
+
 export interface VOXShapeNode extends VOXNodeBase {
   type: "shape";
-  models: Array<{ modelId: number; attributes: Record<string, string> }>;
+  models: VOXShapeModel[];
 }
 
 export type VOXNode = VOXTransformNode | VOXGroupNode | VOXShapeNode;
@@ -643,7 +648,7 @@ export class VOXLoader extends Loader<VOXResult | undefined, string> {
 
         const numModels = data.getUint32(i, true);
         i += 4;
-        const models: VOXShapeNode["models"] = [];
+        const models: VOXShapeModel[] = [];
 
         for (let m = 0; m < numModels; m++) {
           const modelId = data.getUint32(i, true);

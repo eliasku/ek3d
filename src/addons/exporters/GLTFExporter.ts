@@ -297,10 +297,20 @@ interface GLTFCameraDef {
   name?: string;
 }
 
+interface GLTFAnimationSamplerDef {
+  input: number | null;
+  output: number | null;
+  interpolation: string;
+}
+interface GLTFAnimationChannelDef {
+  sampler: number;
+  target: { node: number | undefined; path: string };
+}
+
 type GLTFAnimationDef = {
   name: string;
-  samplers: { input: number | null; output: number | null; interpolation: string }[];
-  channels: { sampler: number; target: { node: number | undefined; path: string } }[];
+  samplers: GLTFAnimationSamplerDef[];
+  channels: GLTFAnimationChannelDef[];
   extras?: unknown;
   extensions?: Record<string, unknown>;
 };
@@ -1499,8 +1509,8 @@ export class GLTFWriter {
     clip = GLTFExporter.Utils.mergeMorphTargetTracks(clip.clone(), root);
 
     const tracks = clip.tracks;
-    const channels: GLTFAnimationDef["channels"] = [];
-    const samplers: GLTFAnimationDef["samplers"] = [];
+    const channels: GLTFAnimationChannelDef[] = [];
+    const samplers: GLTFAnimationSamplerDef[] = [];
 
     for (let i = 0; i < tracks.length; ++i) {
       const track = tracks[i];

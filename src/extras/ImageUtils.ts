@@ -16,11 +16,11 @@ export class ImageUtils {
    */
   static getDataURL(image: HTMLCanvasElement | HTMLImageElement | ImageBitmap, type?: string): string;
   static getDataURL(image?: any, type: string = "image/png"): string {
-    if (/^data:/i.test((image as any).src)) {
-      return (image as any).src;
+    if (/^data:/i.test(image.src)) {
+      return image.src;
     }
     if (typeof HTMLCanvasElement === "undefined") {
-      return (image as any).src;
+      return image.src;
     }
     let canvas: any;
     if (image instanceof HTMLCanvasElement) {
@@ -52,9 +52,9 @@ export class ImageUtils {
       (typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap)
     ) {
       const canvas = createElementNS("canvas") as HTMLCanvasElement;
-      (canvas as any).width = image.width;
-      (canvas as any).height = image.height;
-      const context = (canvas as any).getContext("2d");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d")!;
       context.drawImage(image, 0, 0, image.width, image.height);
       const imageData = context.getImageData(0, 0, image.width, image.height);
       const data = imageData.data;
@@ -67,7 +67,7 @@ export class ImageUtils {
       const data = image.data.slice(0);
       for (let i = 0; i < data.length; i++) {
         if (data instanceof Uint8Array || data instanceof Uint8ClampedArray) {
-          (data as any)[i] = Math.floor(SRGBToLinear((data as any)[i] / 255) * 255);
+          data[i] = Math.floor(SRGBToLinear(data[i] / 255) * 255);
         } else {
           // assuming float
           data[i] = SRGBToLinear(data[i]);

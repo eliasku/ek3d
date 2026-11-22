@@ -10,6 +10,24 @@ import { Shape } from "../extras/core/Shape";
 import { ShapeUtils } from "../extras/ShapeUtils";
 import { error } from "../utils";
 
+export interface ExtrudeGeometryUVGenerator {
+  generateTopUV(
+    geometry: ExtrudeGeometry,
+    vertices: number[],
+    indexA: number,
+    indexB: number,
+    indexC: number,
+  ): Vector2[];
+  generateSideWallUV(
+    geometry: ExtrudeGeometry,
+    vertices: number[],
+    indexA: number,
+    indexB: number,
+    indexC: number,
+    indexD: number,
+  ): Vector2[];
+}
+
 /**
  * Represents the `options` type of the geometry's constructor.
  * - `curveSegments=12`: Number of points on the curves.
@@ -33,27 +51,14 @@ export interface ExtrudeGeometryOptions {
   bevelOffset?: number;
   bevelSegments?: number;
   extrudePath?: Curve<Vector3 | null>;
-  UVGenerator?: {
-    generateTopUV(
-      geometry: ExtrudeGeometry,
-      vertices: number[],
-      indexA: number,
-      indexB: number,
-      indexC: number,
-    ): Vector2[];
-    generateSideWallUV(
-      geometry: ExtrudeGeometry,
-      vertices: number[],
-      indexA: number,
-      indexB: number,
-      indexC: number,
-      indexD: number,
-    ): Vector2[];
-  };
+  UVGenerator?: ExtrudeGeometryUVGenerator;
+}
+export interface ExtrudeGeometryJSONOptions extends Omit<ExtrudeGeometryOptions, "extrudePath"> {
+  extrudePath?: CurveJSON;
 }
 export interface ExtrudeGeometryJSON {
   shapes: string[];
-  options: Omit<ExtrudeGeometryOptions, "extrudePath"> & { extrudePath?: CurveJSON };
+  options: ExtrudeGeometryJSONOptions;
 }
 /**
  * Creates extruded geometry from a path shape.
@@ -568,7 +573,7 @@ export class ExtrudeGeometry extends BufferGeometry {
     return new ExtrudeGeometry(geometryShapes, data.options as ExtrudeGeometryOptions);
   }
 }
-const WorldUVGenerator: NonNullable<ExtrudeGeometryOptions["UVGenerator"]> = {
+const WorldUVGenerator: ExtrudeGeometryUVGenerator = {
   generateTopUV: function (geometry, vertices, indexA, indexB, indexC) {
     const a_x = vertices[indexA * 3];
     const a_y = vertices[indexA * 3 + 1];
@@ -622,7 +627,7 @@ function toJSON(
   } else {
     data.shapes.push(shapes.uuid);
   }
-  data.options = Object.assign({}, options) as ExtrudeGeometryJSON["options"];
+  data.options = Object.assign({}, options) as ExtrudeGeometryJSONOptions;
   if (options.extrudePath !== undefined) data.options.extrudePath = options.extrudePath.toJSON();
   return data;
 }

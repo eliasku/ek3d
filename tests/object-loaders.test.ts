@@ -5,7 +5,8 @@ import { MaterialLoader } from "../src/loaders/MaterialLoader";
 import { ObjectLoader } from "../src/loaders/ObjectLoader";
 import { AnimationLoader } from "../src/loaders/AnimationLoader";
 import { BufferGeometry } from "../src/core/BufferGeometry";
-import { Float32BufferAttribute, Uint16BufferAttribute } from "../src/core/BufferAttribute";
+import type { GeometryJSON } from "../src/core/BufferGeometry";
+import { BufferAttribute, Float32BufferAttribute, Uint16BufferAttribute } from "../src/core/BufferAttribute";
 import { InstancedBufferAttribute } from "../src/core/InstancedBufferAttribute";
 import { InstancedBufferGeometry } from "../src/core/InstancedBufferGeometry";
 import { InterleavedBuffer } from "../src/core/InterleavedBuffer";
@@ -36,7 +37,7 @@ import { ShapeGeometry } from "../src/geometries/ShapeGeometry";
 import { Shape } from "../src/extras/core/Shape";
 import { LineCurve } from "../src/extras/curves/LineCurve";
 import { Matrix4 } from "../src/math/Matrix4";
-import { Wrapping, ColorSpace, BufferUsage } from "../src/constants";
+import { Wrapping, ColorSpace, BufferUsage, TextureType } from "../src/constants";
 
 function triangle() {
   return new BufferGeometry().setAttribute("position", new Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
@@ -77,7 +78,10 @@ test("BufferGeometryLoader preserves interleaved ownership, morphs, index, group
   assert.deepEqual(parsed.groups, geometry.groups);
   assert.deepEqual(parsed.boundingSphere, geometry.boundingSphere);
   assert.deepEqual(parsed.userData, geometry.userData);
-  assert.throws(() => new BufferGeometryLoader().parse({ type: "Unknown", data: {} }), /Unknown geometry type/);
+  assert.throws(
+    () => new BufferGeometryLoader().parse({ type: "Unknown", data: { attributes: {} } }),
+    /Unknown geometry type/,
+  );
 });
 
 test("instanced geometry retains divisor and custom attribute metadata", () => {
@@ -98,6 +102,58 @@ test("instanced geometry retains divisor and custom attribute metadata", () => {
   assert(shared instanceof InterleavedBufferAttribute);
   assert(shared.data instanceof InstancedInterleavedBuffer);
   assert.equal(shared.data.meshPerAttribute, 2);
+});
+
+test("BufferGeometryLoader applies metadata only to its owning buffer type", () => {
+  const geometry = triangle();
+  const shared = new InterleavedBuffer(new Float32Array([1, 2, 3]), 3).setUsage(BufferUsage.DynamicDraw);
+  geometry.setAttribute("position", new InterleavedBufferAttribute(shared, 3, 0));
+  const integer = new Uint16BufferAttribute([1, 2, 3], 3).setUsage(BufferUsage.StreamDraw);
+  integer.gpuType = TextureType.Int;
+  integer.name = "integer";
+  geometry.setAttribute("integer", integer);
+  geometry.morphAttributes.integer = [integer];
+  const json: GeometryJSON = geometry.toJSON();
+  json.instanceCount = 5;
+  const data = json.data!;
+  const interleaved = {
+    ...data.attributes.position,
+    name: "shared",
+    usage: BufferUsage.StreamDraw,
+    gpuType: TextureType.Int,
+  };
+  data.attributes.position = interleaved;
+  data.morphAttributes!.position = [interleaved];
+  const parsed = new BufferGeometryLoader().parse(json);
+  assert.equal("instanceCount" in parsed, false);
+  const position = parsed.getAttribute("position");
+  const morph = parsed.morphAttributes.position[0];
+  assert(position instanceof InterleavedBufferAttribute);
+  assert(morph instanceof InterleavedBufferAttribute);
+  assert.equal(position.data, morph.data);
+  for (const attribute of [position, morph]) {
+    assert.equal(attribute.name, "shared");
+    assert.equal(attribute.data.usage, BufferUsage.DynamicDraw);
+    assert.equal("usage" in attribute, false);
+    assert.equal("gpuType" in attribute, false);
+  }
+  for (const attribute of [parsed.getAttribute("integer"), parsed.morphAttributes.integer[0]]) {
+    assert(attribute instanceof BufferAttribute);
+    assert.equal(attribute.name, "integer");
+    assert.equal(attribute.usage, BufferUsage.StreamDraw);
+    assert.equal(attribute.gpuType, TextureType.Int);
+  }
+});
+
+test("BufferGeometryLoader retains legacy drawcalls and offsets with default material indices", () => {
+  const loader = new BufferGeometryLoader();
+  const groups = [{ start: 0, count: 3, materialIndex: 2 }];
+  for (const key of ["drawcalls", "offsets"] as const) {
+    const data = { attributes: {}, [key]: [{ start: 0, count: 3, index: 0 }] };
+    assert.deepEqual(loader.parse({ data }).groups, [{ start: 0, count: 3, materialIndex: 0 }]);
+    assert.deepEqual(loader.parse({ data: { ...data, groups } }).groups, groups);
+    assert.deepEqual(loader.parse({ data: { ...data, groups: [] } }).groups, []);
+  }
 });
 
 test("MaterialLoader explicit constructors retain physical properties and texture references", () => {

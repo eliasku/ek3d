@@ -5,20 +5,19 @@ export interface InterleavedBufferCloneData {
   arrayBuffers?: Record<string, ArrayBuffer>;
   interleavedBuffers?: Record<string, InterleavedBuffer>;
 }
+export interface InterleavedBufferJSON {
+  uuid: string;
+  buffer: string;
+  type: string;
+  stride: number;
+  usage?: BufferUsage;
+  isInstancedInterleavedBuffer?: boolean;
+  meshPerAttribute?: number;
+}
+
 export interface InterleavedBufferSerializationData {
   arrayBuffers?: Record<string, number[]>;
-  interleavedBuffers?: Record<
-    string,
-    {
-      uuid: string;
-      buffer: string;
-      type: string;
-      stride: number;
-      usage: BufferUsage;
-      isInstancedInterleavedBuffer?: boolean;
-      meshPerAttribute?: number;
-    }
-  >;
+  interleavedBuffers?: Record<string, InterleavedBufferJSON>;
 }
 /**
  * "Interleaved" means that multiple attributes, possibly of different types,
@@ -247,7 +246,7 @@ export class InterleavedBuffer {
       buffer: key,
       type: this.array.constructor.name,
       stride: this.stride,
-    } as NonNullable<InterleavedBufferSerializationData["interleavedBuffers"]>[string];
+    } as InterleavedBufferJSON;
     json.usage = this.usage;
     return json;
   }

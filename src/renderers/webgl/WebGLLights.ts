@@ -64,7 +64,7 @@ interface ShadowUniforms {
   shadowCameraFar?: number;
 }
 
-interface WebGLLightsState {
+export interface WebGLLightsState {
   version: number;
   hash: {
     sunLength: number;
