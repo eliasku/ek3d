@@ -27,7 +27,7 @@ an explicit user decision. The inventory is provenance, not approval to reintrod
 The library is distributed as uncompiled TypeScript source: `exports` maps package subpaths to `src/**/*.ts`, so consumers compile it with their own bundler. No compiled library output is checked in.
 
 Run `npm run docs:llms` after changing the README or maintained source. The TypeScript generator
-in `scripts/build-llms.ts` writes `public/llms.txt` and `public/llms-full.txt`. Vite serves these
+in `tools/build-llms.ts` writes `public/llms.txt` and `public/llms-full.txt`. Vite serves these
 as `/llms.txt` and `/llms-full.txt` and copies them into the production site.
 The index links every maintained TypeScript module to its repository source and gives its
 canonical import path. The full file includes the README and all `src/**/*.ts` files with
@@ -384,11 +384,11 @@ Use `./node_modules/.bin/vp toolchain` to inspect the actual bundled engines. Re
 
 `typescript@7.0.2` is the primary compiler and native language server. `typescript6` aliases `typescript@6.0.2` for the stable JavaScript Compiler API used by AST-based package checks and graph analysis; it remains required after removal of the converter. Typecheck commands use the primary package's explicit CLI path rather than depending on two packages competing for the `tsc` bin link.
 
-Shared strict options live in `scripts/tsconfig.base.json`. Root `tsconfig.json` contains only an empty `files` list and references to:
+Shared strict options live in `tools/tsconfig.base.json`. Root `tsconfig.json` contains only an empty `files` list and references to:
 
-- `scripts/tsconfig.test.json`: Vitest `tests/**/*.test.ts`, with Node and DOM types.
-- `scripts/tsconfig.node.json`: maintained `scripts/**/*.ts` and `vite.config.ts`, with Node types.
-- `scripts/tsconfig.lib.json`: library sources, testbed, examples, browser scenarios and compile-only fixtures, without ambient Node types. The production transformer and isolated consumer checks use this config.
+- `tools/tsconfig.test.json`: Vitest `tests/**/*.test.ts`, with Node and DOM types.
+- `tools/tsconfig.node.json`: maintained `tools/**/*.ts` and `vite.config.ts`, with Node types.
+- `tools/tsconfig.lib.json`: library sources, testbed, examples, browser scenarios and compile-only fixtures, without ambient Node types. The production transformer and isolated consumer checks use this config.
 
 `npm run typecheck` runs `tsc -b`, writing only build metadata under `node_modules/.cache/`. Imported upstream JavaScript is allowed for differential tests, but is not itself checked or modified. Maintained scripts run through `tsx`, which does not check types.
 
@@ -430,7 +430,7 @@ renderer.render(scene, camera);
 
 The package contains raw `src/**/*.ts`. `exports` maps `ek3d/*` directly to `src/*.ts`; the package root is intentionally unavailable. There are no root entry points, barrels, declaration-only facades or runtime upstream bridges. A module may export multiple declarations, but every declaration is imported from its defining module. Internal paths are extensionless too. Use a TypeScript-capable bundler with `moduleResolution: "bundler"`; Vite 8 resolves the package exports without aliases. Plain Node ESM does not resolve these extensionless source imports unaided.
 
-For TypeScript 7 with an ES2022 target, include `ES2025.Float16` alongside `ES2022`, `DOM` and `DOM.Iterable` in `lib` (or use ES2025/ESNext declarations). The native Float16 attribute path is runtime-feature-detected, but its name must be typed when checking raw source. Browser consumers need no ambient Node types. A minimal consumer configuration, matching the relevant settings of `scripts/tsconfig.lib.json`, is:
+For TypeScript 7 with an ES2022 target, include `ES2025.Float16` alongside `ES2022`, `DOM` and `DOM.Iterable` in `lib` (or use ES2025/ESNext declarations). The native Float16 attribute path is runtime-feature-detected, but its name must be typed when checking raw source. Browser consumers need no ambient Node types. A minimal consumer configuration, matching the relevant settings of `tools/tsconfig.lib.json`, is:
 
 ```json
 {
@@ -1020,9 +1020,9 @@ Record browser verification results separately from package checks. Software ren
 
 | Script                     | Purpose                                           |
 | -------------------------- | ------------------------------------------------- |
-| `scripts/module-graph.ts`  | AST parsing and runtime dependency/cycle analysis |
-| `scripts/check-style.ts`   | Project-owned TypeScript source-convention checks |
-| `scripts/check-package.ts` | Isolated source-first package consumer            |
+| `tools/module-graph.ts`    | AST parsing and runtime dependency/cycle analysis |
+| `tools/check-style.ts`     | Project-owned TypeScript source-convention checks |
+| `tools/check-package.ts`   | Isolated source-first package consumer            |
 
 Bundle-size comparisons are not a recurring development or acceptance step; dependency isolation and runtime behavior still matter. Maintain `src/` directly and compare changes against the pinned upstream baseline.
 

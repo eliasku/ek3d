@@ -24,15 +24,15 @@
     "dev": "vp dev --host 127.0.0.1",
     "preview": "vp preview --host 127.0.0.1",
     "build": "vp build",
-    "docs:llms": "tsx scripts/build-llms.ts",
-    "package:check": "tsx scripts/check-package.ts",
+    "docs:llms": "tsx tools/build-llms.ts",
+    "package:check": "tsx tools/check-package.ts",
     "lint": "vp lint --deny-warnings",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
-    "style:check": "tsx scripts/check-style.ts",
+    "style:check": "tsx tools/check-style.ts",
     "check": "npm run format:check && npm run style:check && npm run lint && npm run typecheck",
     "verify": "npm run check && npm test && npm run build",
-    "release": "node scripts/release.mjs"
+    "release": "tsx tools/release.ts"
   },
   "devDependencies": {
     "@eliasku/ts-mangle": "^0.2.4",

@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import ts from "typescript6";
-import { dependencyGraph, cycles, parse } from "../scripts/module-graph";
+import { dependencyGraph, cycles, parse } from "../tools/module-graph";
 import { build } from "vite-plus";
 
 const root = new URL("../", import.meta.url);

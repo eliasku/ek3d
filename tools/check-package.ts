@@ -96,14 +96,14 @@ try {
     "// @ts-expect-error Only defining-module subpaths are exported.\nimport type {} from 'ek3d';\n",
   );
   await cp(path.join(root, "index.html"), path.join(consumer, "index.html"));
-  await mkdir(path.join(consumer, "scripts"));
+  await mkdir(path.join(consumer, "tools"));
   for (const file of ["tsconfig.base.json", "tsconfig.lib.json"])
-    await cp(path.join(root, "scripts", file), path.join(consumer, "scripts", file));
+    await cp(path.join(root, "tools", file), path.join(consumer, "tools", file));
   await writeFile(
     path.join(consumer, "tsconfig.json"),
     JSON.stringify({
       files: [],
-      references: [{ path: "./scripts/tsconfig.lib.json" }],
+      references: [{ path: "./tools/tsconfig.lib.json" }],
     }),
   );
   run(process.execPath, ["node_modules/typescript/bin/tsc", "-b"]);
