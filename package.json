@@ -39,11 +39,11 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "typescript6": "npm:typescript@6.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
-    "vite-plus": "1.6.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
+    "vite-plus": "1.7.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000"
   },
   "packageManager": "npm@12.2.2",
   "engines": {

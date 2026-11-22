@@ -371,7 +371,7 @@ interaction, lifecycle or device matrix recorded in `.local/PLAN.md`.
 
 ## Development tooling
 
-The project pins Vite+ **1.5.0** and npm **12.2.2**. npm and the committed lockfile remain the installation contract; a global `vp` install is not required. The direct `vite` dependency and root `overrides` map Vite to `@voidzero-dev/vite-plus-core@1.5.0` in the current configuration.
+The project pins Vite+ **1.7.0** and npm **12.2.2**. npm and the committed lockfile remain the installation contract; a global `vp` install is not required. The direct `vite` dependency and root `overrides` map Vite to `@voidzero-dev/vite-plus-core@8.3.8000`.
 
 Use `./node_modules/.bin/vp toolchain` to inspect the actual bundled engines. Reassess the dependency layout when upgrading Vite+, rather than assuming that different releases require identical aliases or overrides.
 
