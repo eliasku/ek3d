@@ -507,14 +507,11 @@ export class BufferGeometry extends EventDispatcher {
           const morphAttribute = morphAttributesPosition[i];
           _box.setFromBufferAttribute(morphAttribute);
           if (this.morphTargetsRelative) {
-            _vector.addVectors(this.boundingBox.min, _box.min);
-            this.boundingBox.expandByPoint(_vector);
-            _vector.addVectors(this.boundingBox.max, _box.max);
-            this.boundingBox.expandByPoint(_vector);
-          } else {
-            this.boundingBox.expandByPoint(_box.min);
-            this.boundingBox.expandByPoint(_box.max);
+            _box.min.add(this.boundingBox.min);
+            _box.max.add(this.boundingBox.max);
           }
+          this.boundingBox.expandByPoint(_box.min);
+          this.boundingBox.expandByPoint(_box.max);
         }
       }
     } else {
@@ -553,14 +550,11 @@ export class BufferGeometry extends EventDispatcher {
           const morphAttribute = morphAttributesPosition[i];
           _boxMorphTargets.setFromBufferAttribute(morphAttribute);
           if (this.morphTargetsRelative) {
-            _vector.addVectors(_box.min, _boxMorphTargets.min);
-            _box.expandByPoint(_vector);
-            _vector.addVectors(_box.max, _boxMorphTargets.max);
-            _box.expandByPoint(_vector);
-          } else {
-            _box.expandByPoint(_boxMorphTargets.min);
-            _box.expandByPoint(_boxMorphTargets.max);
+            _boxMorphTargets.min.add(_box.min);
+            _boxMorphTargets.max.add(_box.max);
           }
+          _box.expandByPoint(_boxMorphTargets.min);
+          _box.expandByPoint(_boxMorphTargets.max);
         }
       }
       _box.getCenter(center);

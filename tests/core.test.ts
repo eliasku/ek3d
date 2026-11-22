@@ -231,6 +231,21 @@ test("geometry clone and serialization retain shared interleaved buffers without
   assert.deepEqual(new Float32Array(new Uint32Array(json.arrayBuffers[serialized.buffer]).buffer), data.array);
 });
 
+test("relative morph bounds use both extrema before expanding", () => {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0]), 3));
+  geometry.morphTargetsRelative = true;
+  geometry.morphAttributes.position = [new BufferAttribute(new Float32Array([2, 0, 0, 3, 0, 0]), 3)];
+
+  geometry.computeBoundingBox();
+  assert.deepEqual(geometry.boundingBox!.min.toArray(), [0, 0, 0]);
+  assert.deepEqual(geometry.boundingBox!.max.toArray(), [4, 0, 0]);
+
+  geometry.computeBoundingSphere();
+  assert.deepEqual(geometry.boundingSphere!.center.toArray(), [2, 0, 0]);
+  assert.equal(geometry.boundingSphere!.radius, 2);
+});
+
 test("clone and serialization distinguish typed-array views while sharing identical ranges", () => {
   const storage = Float32Array.from({ length: 24 }, (_, i) => i + 1);
   const first = new InterleavedBuffer(new Float32Array(storage.buffer, 8, 6), 3);

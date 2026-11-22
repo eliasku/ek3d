@@ -252,6 +252,49 @@ test("explicit-material mesh cloning preserves shared assets and independently c
   assert.throws(() => Reflect.construct(Mesh, [geometry]), /explicit geometry and material/);
 });
 
+test("ancestor world matrix updates reach fixed local transforms through a camera", () => {
+  const parent = new Object3D();
+  const camera = new PerspectiveCamera();
+  const child = new Object3D();
+  parent.add(camera);
+  camera.add(child);
+  camera.position.x = 1;
+  camera.scale.set(2, 2, 2);
+  camera.updateMatrix();
+  camera.matrixAutoUpdate = false;
+  child.position.z = 1;
+  child.updateMatrix();
+  child.matrixAutoUpdate = false;
+  parent.updateMatrixWorld();
+
+  parent.position.y = 3;
+  assert.equal(child.updateWorldMatrix(true, false), true);
+  assert.deepEqual(new Vector3().setFromMatrixPosition(camera.matrixWorld).toArray(), [1, 3, 0]);
+  assert.deepEqual(new Vector3().setFromMatrixPosition(child.matrixWorld).toArray(), [1, 3, 2]);
+  assert.deepEqual(new Vector3(2, 5, 4).applyMatrix4(camera.matrixWorldInverse).toArray(), [1, 2, 4]);
+
+  parent.matrixAutoUpdate = false;
+  assert.equal(child.updateWorldMatrix(true, false), false);
+});
+
+test("manually supplied world matrices are preserved and propagate when marked dirty", () => {
+  const parent = new Object3D();
+  const child = new Object3D();
+  parent.add(child);
+  parent.matrixAutoUpdate = false;
+  parent.matrixWorldAutoUpdate = false;
+  child.matrixAutoUpdate = false;
+
+  const world = new Matrix4().makeTranslation(4, 5, 6);
+  parent.matrixWorld.copy(world);
+  parent.matrixWorldNeedsUpdate = true;
+
+  assert.equal(child.updateWorldMatrix(true, false), true);
+  assert.deepEqual(parent.matrixWorld.elements, world.elements);
+  assert.deepEqual(child.matrixWorld.elements, world.elements);
+  assert.equal(parent.matrixWorldNeedsUpdate, false);
+});
+
 test("camera copies retain inherited matrices through parent updates and projection round trips", () => {
   const parent = new Object3D();
   parent.position.set(10, 2, -3);

@@ -90,8 +90,8 @@ export class Camera extends Object3D {
       this.matrixWorldInverse.compose(_position, _quaternion, _scale.set(1, 1, 1)).invert();
     }
   }
-  updateWorldMatrix(updateParents?: boolean, updateChildren?: boolean, force: boolean = false) {
-    super.updateWorldMatrix(updateParents, updateChildren, force);
+  updateWorldMatrix(updateParents?: boolean, updateChildren?: boolean, force: boolean = false): boolean {
+    const updated = super.updateWorldMatrix(updateParents, updateChildren, force);
     // exclude scale from view matrix to be glTF conform
     this.matrixWorld.decompose(_position, _quaternion, _scale);
     if (_scale.x === 1 && _scale.y === 1 && _scale.z === 1) {
@@ -99,6 +99,7 @@ export class Camera extends Object3D {
     } else {
       this.matrixWorldInverse.compose(_position, _quaternion, _scale.set(1, 1, 1)).invert();
     }
+    return updated;
   }
   clone(recursive?: boolean): Camera {
     return new Camera().copy(this, recursive);

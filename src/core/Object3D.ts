@@ -948,11 +948,12 @@ export class Object3D<TChild extends { clone(): TChild } & Object3D<any> = Objec
    * @param [updateChildren=false] Whether descendant nodes should be updated or not.
    * @param [force=false] - When set to `true`, a recomputation of world matrices is forced even
    * when {@link Object3D#matrixWorldNeedsUpdate} is `false`.
+   * @return Whether a world matrix update was needed or forced. Manual world matrices are not overwritten.
    */
-  updateWorldMatrix(updateParents?: boolean, updateChildren?: boolean, force: boolean = false) {
+  updateWorldMatrix(updateParents?: boolean, updateChildren?: boolean, force: boolean = false): boolean {
     const parent = this.parent;
-    if (updateParents! === true && parent !== null) {
-      parent.updateWorldMatrix(true, false);
+    if (updateParents === true && parent !== null && parent.updateWorldMatrix(true, false) === true) {
+      force = true;
     }
     if (this.matrixAutoUpdate) this.updateMatrix();
     if (this.matrixWorldNeedsUpdate || force) {
@@ -974,6 +975,7 @@ export class Object3D<TChild extends { clone(): TChild } & Object3D<any> = Objec
         child.updateWorldMatrix(false, true, force);
       }
     }
+    return force;
   }
   /**
    * Serializes the 3D object into JSON.
