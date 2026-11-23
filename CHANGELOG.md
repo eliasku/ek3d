@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.2
+
 ## 0.1.1
 
 - Correct relative morph bounds and world matrix updates after ancestor changes.
