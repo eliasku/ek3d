@@ -26,33 +26,31 @@ function inside(base: string, target: string) {
 
 try {
   assert(!inside(root, consumer), "The consumer must not inherit repository resolution");
-  const [pack] = Object.values(JSON.parse(run("npm", ["pack", "--json", "--pack-destination", consumer], root))) as {
-    filename: string;
-    files: { path: string }[];
-    bundled: string[];
-  }[];
-  assert(pack);
-  assert.deepEqual(pack.bundled, []);
+  const archive = "ek3d.tgz";
+  run("pnpm", ["pack", "--ignore-scripts", "--out", path.join(consumer, archive)], root);
+  const files = run("tar", ["-tzf", archive])
+    .trim()
+    .split(/\r?\n/)
+    .filter((file) => file.startsWith("package/") && !file.endsWith("/"))
+    .map((file) => file.slice("package/".length));
+  assert(!files.some((file) => file.startsWith("node_modules/")), "Unexpected bundled dependencies");
   const metadata = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
-  const lock = JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
-  const name = "ek3d-packed-consumer";
-  lock.name = name;
-  lock.packages[""].name = name;
-  // Preserve every tool's locked transitive version; only the dependency under test is added below.
   await writeFile(
     path.join(consumer, "package.json"),
     JSON.stringify({
-      name,
+      name: "ek3d-packed-consumer",
       version: metadata.version,
       private: true,
       type: "module",
+      packageManager: metadata.packageManager,
       devDependencies: metadata.devDependencies,
-      overrides: metadata.overrides,
     }),
   );
-  await writeFile(path.join(consumer, "package-lock.json"), JSON.stringify(lock));
-  run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"]);
-  run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-exact", `./${pack.filename}`]);
+  // Install the locked toolchain before adding just the tarball under test.
+  for (const file of ["pnpm-lock.yaml", "pnpm-workspace.yaml"])
+    await cp(path.join(root, file), path.join(consumer, file));
+  run("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts"]);
+  run("pnpm", ["add", "--ignore-scripts", "--save-exact", `./${archive}`]);
   const installed = path.join(consumer, "node_modules/ek3d");
   assert.equal(await realpath(installed), installed, "The package must not be a workspace symlink");
   const requireConsumer = createRequire(path.join(consumer, "package.json"));
@@ -62,13 +60,13 @@ try {
   assert.deepEqual(packedMetadata.dependencies ?? {}, {});
   assert.throws(() => requireConsumer.resolve("ek3d"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
   assert.equal(requireConsumer.resolve("ek3d/math/Vector3"), path.join(installed, "src/math/Vector3.ts"));
-  const sources = pack.files.filter(({ path: file }) => file.startsWith("src/"));
+  const sources = files.filter((file) => file.startsWith("src/"));
   const sourceFiles = (await readdir(path.join(root, "src"), { recursive: true }))
     .filter((file) => file.endsWith(".ts"))
     .map((file) => `src/${file.split(path.sep).join("/")}`)
     .sort();
-  assert.deepEqual(sources.map(({ path: file }) => file).sort(), sourceFiles);
-  for (const { path: file } of sources) {
+  assert.deepEqual(sources.sort(), sourceFiles);
+  for (const file of sources) {
     assert(file.endsWith(".ts") && !file.endsWith(".d.ts"), file);
     assert.deepEqual(await readFile(path.join(installed, file)), await readFile(path.join(root, file)), file);
   }
@@ -126,7 +124,7 @@ export default defineConfig(({ command }) => ({
   build: { target: 'es2022', minify: 'oxc', rollupOptions: { input: ${JSON.stringify(entries)} } },
 }));\n`,
   );
-  run("npm", ["exec", "--", "vp", "build"]);
+  run("pnpm", ["exec", "vp", "build"]);
   const graph = JSON.parse(await readFile(path.join(consumer, "graph.json"), "utf8")) as string[];
   assert(graph.some((id) => id === path.join(installed, "src/renderers/WebGLRenderer.ts")));
   for (const id of graph) {

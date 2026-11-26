@@ -26,7 +26,7 @@ an explicit user decision. The inventory is provenance, not approval to reintrod
 
 The library is distributed as uncompiled TypeScript source: `exports` maps package subpaths to `src/**/*.ts`, so consumers compile it with their own bundler. No compiled library output is checked in.
 
-Run `npm run docs:llms` after changing the README or maintained source. The TypeScript generator
+Run `pnpm run docs:llms` after changing the README or maintained source. The TypeScript generator
 in `tools/build-llms.ts` writes `public/llms.txt` and `public/llms-full.txt`. Vite serves these
 as `/llms.txt` and `/llms-full.txt` and copies them into the production site.
 The index links every maintained TypeScript module to its repository source and gives its
@@ -98,13 +98,13 @@ before publishing assets, including on a free public website.
 
 ## Run
 
-Node `^22.22.2 || ^24.15.0 || >=26.0.0` and npm 12.2.2; upstream source must be present at `upstream/three.js/src` for differential behavior tests, not for building or regenerating the maintained source.
+Use Node `^22.22.2 || ^24.15.0 || >=26.0.0` and the pnpm version pinned in `package.json`. Upstream source must be present at `upstream/three.js/src` for differential behavior tests, not for building or regenerating the maintained source.
 
 ```sh
-npm ci
-npm run check
-npm test
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm test
+pnpm run dev
 ```
 
 KTX2 tests use the retained assets in `public/examples/textures/ktx2/`.
@@ -371,15 +371,15 @@ interaction, lifecycle or device matrix recorded in `.local/PLAN.md`.
 
 ## Development tooling
 
-The project pins Vite+ **1.7.0** and npm **12.2.2**. npm and the committed lockfile remain the installation contract; a global `vp` install is not required. The direct `vite` dependency and root `overrides` map Vite to `@voidzero-dev/vite-plus-core@8.3.8000`.
+The project pins Vite+ **1.7.0** and uses pnpm with the committed `pnpm-lock.yaml`. A global `vp` install is not required. The direct `vite` dependency and the override in `pnpm-workspace.yaml` map Vite to `@voidzero-dev/vite-plus-core@8.3.8000`.
 
 Use `./node_modules/.bin/vp toolchain` to inspect the actual bundled engines. Reassess the dependency layout when upgrading Vite+, rather than assuming that different releases require identical aliases or overrides.
 
-- `npm run check` runs `format:check`, `style:check`, `lint` and `typecheck` without rewriting files. `vp lint --deny-warnings` enforces the zero-warning policy across maintained TypeScript, including `src/**`.
-- `npm test` runs the behavioral and architectural tests through Vitest in Node.
-- `npm run verify` adds the feature testbed and maintained examples' production build to those checks and Node tests. Real-browser and installed-package checks remain explicit commands below.
-- `npm run format` includes maintained `src/` alongside tests, examples, scripts and configuration. Only `upstream/`, `dist/` and the lockfile are excluded.
-- `npm run style:check` applies AST-based source conventions to project-owned TypeScript, including `src/`: imports first, inline exports, explicitly typed fields without `declare`, no class/interface merges, no redundant typed JSDoc tags, and TypeScript JSDoc fences.
+- `pnpm run check` runs `format:check`, `style:check`, `lint` and `typecheck` without rewriting files. `vp lint --deny-warnings` enforces the zero-warning policy across maintained TypeScript, including `src/**`.
+- `pnpm test` runs the behavioral and architectural tests through Vitest in Node.
+- `pnpm run verify` adds the feature testbed and maintained examples' production build to those checks and Node tests. Real-browser and installed-package checks remain explicit commands below.
+- `pnpm run format` includes maintained `src/` alongside tests, examples, scripts and configuration. Only `upstream/`, `dist/` and the lockfile are excluded.
+- `pnpm run style:check` applies AST-based source conventions to project-owned TypeScript, including `src/`: imports first, inline exports, explicitly typed fields without `declare`, no class/interface merges, no redundant typed JSDoc tags, and TypeScript JSDoc fences.
 - Source lint is type-aware and configured in `vite.config.ts`; only the read-only `upstream/` baseline and `dist/` are ignored. Intentional receiver-preserving dispatch, constructor/statistics closures and signed-zero arithmetic have narrowly scoped inline exceptions with reasons. Do not replace them with blanket rule overrides or allocate bound callbacks just to satisfy lint. Strict types, package-graph, behavioral and browser checks remain required.
 
 `typescript@7.0.2` is the primary compiler and native language server. `typescript6` aliases `typescript@6.0.2` for the stable JavaScript Compiler API used by AST-based package checks and graph analysis; it remains required after removal of the converter. Typecheck commands use the primary package's explicit CLI path rather than depending on two packages competing for the `tsc` bin link.
@@ -390,7 +390,7 @@ Shared strict options live in `tools/tsconfig.base.json`. Root `tsconfig.json` c
 - `tools/tsconfig.node.json`: maintained `tools/**/*.ts` and `vite.config.ts`, with Node types.
 - `tools/tsconfig.lib.json`: library sources, testbed, examples, browser scenarios and compile-only fixtures, without ambient Node types. The production transformer and isolated consumer checks use this config.
 
-`npm run typecheck` runs `tsc -b`, writing only build metadata under `node_modules/.cache/`. Imported upstream JavaScript is allowed for differential tests, but is not itself checked or modified. Maintained scripts run through `tsx`, which does not check types.
+`pnpm run typecheck` runs `tsc -b`, writing only build metadata under `node_modules/.cache/`. Imported upstream JavaScript is allowed for differential tests, but is not itself checked or modified. Maintained scripts run through `tsx`, which does not check types.
 
 Vite builds the default `index.html` entry. Development dependency scanning uses that page and the browser fixtures explicitly; it does not crawl the vendored upstream example pages. The library still packages raw TypeScript with canonical subpath exports: no library bundling or declaration emit was added.
 
@@ -398,11 +398,11 @@ OMP's `.lsp.json` configures Oxlint/Oxfmt as linter servers alongside the automa
 
 ## Releases
 
-Complete the browser checks and push the release notes on the default branch. From a clean checkout, run `npm run release`.
-It pushes the annotated `v<version>` tag, then updates the changelog and both npm manifests in a local `next version` patch commit. Push that commit separately.
+Complete the browser checks and push the release notes on the default branch. From a clean checkout, run `pnpm run release`.
+It pushes the annotated `v<version>` tag, then updates `package.json` and the changelog in a local `next version` patch commit. Push that commit separately.
 
 Before the first tag, create the GitHub environment `npm` and allow only deployment tags matching `v*`. Restrict who can create or move release tags.
-In [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/), authorize `eliasku/ek3d`, workflow file `publish.yml`, environment `npm`, with direct `npm publish` allowed. No npm write token is needed.
+In [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/), authorize `eliasku/ek3d`, workflow file `publish.yml`, environment `npm`, with direct publishing allowed. No npm write token is needed.
 The tag workflow checks out the pinned Three.js reference, type-checks, tests, and builds before publishing the packed artifact. If publishing fails due to configuration, fix it and rerun the tagged workflow rather than moving the tag.
 
 ## Import from defining modules
@@ -966,14 +966,14 @@ backend migrations do not remove approved native WebGL functionality.
 Run browser verification **only through the builtin `browser` tool**: the shared testbed, GPU/lifecycle fixtures and installed-package consumer. The repository has no browser automation dependency or standalone browser launcher. Keep type, behavioral and package checks; the full browser/device matrix remains a separate release gate.
 
 ```sh
-npm run verify
-npm run package:check
+pnpm run verify
+pnpm run package:check
 # Optional installed-consumer browser verification:
-npm run package:check -- --browser-tool
+pnpm run package:check --browser-tool
 # Open the printed dev/production URLs through browser; press Enter afterward.
 # Repository browser verification uses the development and production servers:
-npm run dev
-npm run preview -- --port 4173
+pnpm run dev
+pnpm run preview --port 4173
 ```
 
 Use the installed consumer's development URL for `/tests/browser.html` and focused fixtures; use its production URL for the testbed and examples. Browser checks are not part of the default `package:check` command and must be reported separately.
@@ -1012,7 +1012,7 @@ Exercise the integrated dev/production testbed through `browser`: picking, both 
 
 These are correctness checks, not separate user-facing examples or performance benchmarks. Helpers used only by lifecycle checks live under `tests/`.
 
-`package:check` creates a real `npm pack` archive, installs it in an OS temporary directory with the lockfile-pinned toolchain and removes the directory afterward. The consumer uses no aliases, upstream dependency or workspace symlinks. It verifies raw sources and exports, compiles browser-only consumer contracts, builds the testbed and examples and checks dependency isolation. The optional `--browser-tool` flag starts dev/production servers, prints their URLs and waits for Enter after you exercise the scene and fixtures through `browser`. Neither mode launches a browser or claims a browser pass. Nothing is published.
+`package:check` creates a real `pnpm pack` archive, installs it in an OS temporary directory with the lockfile-pinned toolchain and removes the directory afterward. The consumer uses no aliases, upstream dependency or workspace symlinks. It verifies raw sources and exports, compiles browser-only consumer contracts, builds the testbed and examples and checks dependency isolation. The optional `--browser-tool` flag starts dev/production servers, prints their URLs and waits for Enter after you exercise the scene and fixtures through `browser`. Neither mode launches a browser or claims a browser pass. Nothing is published.
 
 Record browser verification results separately from package checks. Software rendering is not mobile/hardware acceptance, and desktop WebKit is not Safari-on-device acceptance. Browser capability failures remain failures, not skipped successes.
 

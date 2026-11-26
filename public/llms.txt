@@ -2,7 +2,7 @@
 
 > WebGL-focused TypeScript for canvas games and interactive 3D.
 
-Version: 0.1.1
+Version: 0.1.2
 
 Use a TypeScript-capable bundler and direct module imports without a file extension.
 There is no root package import. Supply shaders and optional runtimes explicitly.

@@ -61,7 +61,7 @@ Production builds use `@eliasku/ts-mangle/vite-plugin`, temporarily linked to
 `file:../ts-mangle`. Build that checkout before building ek3d. Property mangling is disabled:
 dynamic WebGL backend calls still erase types and miss renamed properties.
 Development and unit tests use the original classes; verify optimized behavior with
-`npm run build` and `npm run preview`.
+`pnpm run build` and `pnpm run preview`.
 Classes that need runtime prototypes can opt out with class-level `@class-crasher-ignore` JSDoc.
 Extracted math method calls need concrete receiver types in implementations, not just overloads.
 Narrow math unions with runtime tag guards before concrete calls; do not cast tag probes to a class.
@@ -71,7 +71,7 @@ Plain-data factories remain callable functions.
 Use concrete constructors and return types in clone methods, without constructor or result assertions.
 The class-crashed build still needs the full example/browser/device matrix.
 
-Run `npm run docs:llms` to generate [llms.txt](public/llms.txt) and
+Run `pnpm run docs:llms` to generate [llms.txt](public/llms.txt) and
 [llms-full.txt](public/llms-full.txt) from this README and the maintained source.
 The first file lists the modules. The second includes their full TypeScript source and comments.
 

@@ -80,7 +80,7 @@ export default defineConfig(({ command }) => ({
   },
   fmt: {
     // Keep copied fonts and vendor runtimes byte-identical to their licensed upstream sources.
-    ignorePatterns: ["upstream/**", "dist/**", "examples/fonts/**", "public/**", "package-lock.json"],
+    ignorePatterns: ["upstream/**", "dist/**", "examples/fonts/**", "public/**", "pnpm-lock.yaml"],
     printWidth: 120,
     sortPackageJson: false,
   },
