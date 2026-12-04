@@ -57,9 +57,8 @@ Future upstream syncs must preserve these exclusions; the persistent module/page
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, API details and checks.
 
-Production builds use `@eliasku/ts-mangle/vite-plugin`, temporarily linked to
-`file:../ts-mangle`. Build that checkout before building ek3d. Property mangling is disabled:
-dynamic WebGL backend calls still erase types and miss renamed properties.
+Production builds use `@eliasku/ts-mangle/vite-plugin` with property mangling
+disabled: dynamic WebGL backend calls still erase types and miss renamed properties.
 Development and unit tests use the original classes; verify optimized behavior with
 `pnpm run build` and `pnpm run preview`.
 Classes that need runtime prototypes can opt out with class-level `@class-crasher-ignore` JSDoc.

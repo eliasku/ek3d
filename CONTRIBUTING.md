@@ -371,7 +371,7 @@ interaction, lifecycle or device matrix recorded in `.local/PLAN.md`.
 
 ## Development tooling
 
-The project pins Vite+ **1.7.0** and uses pnpm with the committed `pnpm-lock.yaml`. A global `vp` install is not required. The direct `vite` dependency and the override in `pnpm-workspace.yaml` map Vite to `@voidzero-dev/vite-plus-core@8.3.8000`.
+The Vite+ version is pinned in `package.json`. Use pnpm with the committed `pnpm-lock.yaml`; no global `vp` install is required. The direct `vite` dependency and the override in `pnpm-workspace.yaml` use the matching `@voidzero-dev/vite-plus-core` version.
 
 Use `./node_modules/.bin/vp toolchain` to inspect the actual bundled engines. Reassess the dependency layout when upgrading Vite+, rather than assuming that different releases require identical aliases or overrides.
 
@@ -382,7 +382,7 @@ Use `./node_modules/.bin/vp toolchain` to inspect the actual bundled engines. Re
 - `pnpm run style:check` applies AST-based source conventions to project-owned TypeScript, including `src/`: imports first, inline exports, explicitly typed fields without `declare`, no class/interface merges, no redundant typed JSDoc tags, and TypeScript JSDoc fences.
 - Source lint is type-aware and configured in `vite.config.ts`; only the read-only `upstream/` baseline and `dist/` are ignored. Intentional receiver-preserving dispatch, constructor/statistics closures and signed-zero arithmetic have narrowly scoped inline exceptions with reasons. Do not replace them with blanket rule overrides or allocate bound callbacks just to satisfy lint. Strict types, package-graph, behavioral and browser checks remain required.
 
-`typescript@7.0.2` is the primary compiler and native language server. `typescript6` aliases `typescript@6.0.2` for the stable JavaScript Compiler API used by AST-based package checks and graph analysis; it remains required after removal of the converter. Typecheck commands use the primary package's explicit CLI path rather than depending on two packages competing for the `tsc` bin link.
+TypeScript 7 is the primary compiler and native language server. `typescript6` aliases TypeScript 6 for the JavaScript Compiler API used by AST-based package checks and graph analysis. Typecheck commands use the primary package's explicit CLI path rather than relying on the shared `tsc` bin link.
 
 Shared strict options live in `tools/tsconfig.base.json`. Root `tsconfig.json` contains only an empty `files` list and references to:
 

@@ -35,13 +35,13 @@
     "release": "tsx tools/release.ts"
   },
   "devDependencies": {
-    "@eliasku/ts-mangle": "^0.2.4",
-    "@types/node": "^26.6.6",
+    "@eliasku/ts-mangle": "^0.2.6",
+    "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "typescript6": "npm:typescript@6.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-    "vite-plus": "1.7.0"
+    "typescript6": "npm:typescript@6.0.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "vite-plus": "1.8.0"
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {
