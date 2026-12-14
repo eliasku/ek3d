@@ -390,7 +390,7 @@ Shared strict options live in `tools/tsconfig.base.json`. Root `tsconfig.json` c
 - `tools/tsconfig.node.json`: maintained `tools/**/*.ts` and `vite.config.ts`, with Node types.
 - `tools/tsconfig.lib.json`: library sources, testbed, examples, browser scenarios and compile-only fixtures, without ambient Node types. The production transformer and isolated consumer checks use this config.
 
-`pnpm run typecheck` runs `tsc -b`, writing only build metadata under `node_modules/.cache/`. Imported upstream JavaScript is allowed for differential tests, but is not itself checked or modified. Maintained scripts run through `tsx`, which does not check types.
+`pnpm run typecheck` runs `tsc -b`, writing only build metadata under `node_modules/.cache/`. Imported upstream JavaScript is allowed for differential tests, but is not itself checked or modified. Maintained scripts run through the project-local `vpx`, which does not check types.
 
 Vite builds the default `index.html` entry. Development dependency scanning uses that page and the browser fixtures explicitly; it does not crawl the vendored upstream example pages. The library still packages raw TypeScript with canonical subpath exports: no library bundling or declaration emit was added.
 

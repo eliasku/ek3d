@@ -2,6 +2,8 @@
 
 ## 0.1.2
 
+- Run TypeScript tools with `vpx` from the project's Vite+ installation.
+
 ## 0.1.1
 
 - Correct relative morph bounds and world matrix updates after ancestor changes.
