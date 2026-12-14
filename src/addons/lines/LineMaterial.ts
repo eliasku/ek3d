@@ -443,7 +443,7 @@ const fragmentShader: string = /* glsl */ `
  * Width and dashes can use screen or world units.
  */
 export class LineMaterial extends ShaderMaterial {
-  readonly isLineMaterial: true = true;
+  readonly isLineMaterial: true = true as const;
 
   constructor(parameters?: LineMaterialParameters) {
     super();

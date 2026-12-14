@@ -25,7 +25,7 @@ export class HTMLTexture extends Texture {
    * @readonly
    * @default true
    */
-  isHTMLTexture: true = true;
+  isHTMLTexture: true = true as const;
 
   /**
    * Constructs a new texture.

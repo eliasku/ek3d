@@ -35,11 +35,12 @@ export default defineConfig(({ command }) => ({
     options: { typeAware: true, typeCheck: false },
     overrides: [
       {
-        // Compile-only fixtures deliberately exercise calls and method assignments without executing them.
+        // Compile-only fixtures use void to consume type probes and never execute their calls or method assignments.
         files: ["tests/types.ts", "tests/*-types.ts"],
         rules: {
           "no-unused-vars": ["error", { args: "none" }],
           "typescript/no-floating-promises": "off",
+          "typescript/no-meaningless-void-operator": "off",
           "typescript/unbound-method": "off",
           "typescript/no-this-alias": "off",
         },

@@ -138,6 +138,3 @@ ColorManagement.define({
   [LinearDisplayP3ColorSpace]: LinearDisplayP3ColorSpaceImpl,
   [LinearRec2020ColorSpace]: LinearRec2020ColorSpaceImpl,
 });
-
-void ColorSpace.LinearSRGB;
-void Transfer.Linear;

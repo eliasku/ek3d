@@ -160,8 +160,6 @@ function init() {
     new PointsMaterial({ color: 0x838383, size: 2, sizeAttenuation: true }),
     new PointsMaterial({ color: 0x5a5a5a, size: 2, sizeAttenuation: true }),
   ];
-  const starResources = [...starMaterialsDispose(starsMaterials)];
-  void starResources;
 
   for (let i = 10; i < 30; i++) {
     const stars = new Points(starsGeometry[i % 2], starsMaterials[i % 3]);
@@ -196,10 +194,6 @@ function init() {
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new FilmPass());
-}
-
-function starMaterialsDispose(materials: PointsMaterial[]): Iterable<{ dispose(): void }> {
-  return materials.map((m) => m);
 }
 
 function onWindowResize() {

@@ -1271,14 +1271,12 @@ export class WebGLRenderer {
         // Only initialize materials in the new scene, not the targetScene.
         const materials = new Set<Material>();
         scene.traverse(function (object: Object3D) {
-          if (
-            !(
-              (object as Mesh).isMesh ||
-              (object as Points).isPoints ||
-              (object as Line).isLine ||
-              (object as Sprite).isSprite
-            )
-          ) {
+          if (!(
+            (object as Mesh).isMesh ||
+            (object as Points).isPoints ||
+            (object as Line).isLine ||
+            (object as Sprite).isSprite
+          )) {
             return;
           }
           const material = (object as Mesh | Points | Line | Sprite).material;

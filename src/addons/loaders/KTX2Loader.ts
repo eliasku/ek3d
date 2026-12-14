@@ -182,7 +182,7 @@ export class KTX2Loader extends Loader<
   string
 > {
   /** Loader flag for type testing. */
-  isKTX2Loader: true = true;
+  isKTX2Loader: true = true as const;
 
   static BasisFormat: typeof KTX2Loader_BasisFormat | undefined = KTX2Loader_BasisFormat;
   static TranscoderFormat: typeof KTX2Loader_TranscoderFormat | undefined = KTX2Loader_TranscoderFormat;
